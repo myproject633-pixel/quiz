@@ -1,0 +1,1992 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <title>QuizArena</title>
+  <meta name="description" content="Android-first quiz competition app with Quiz Board navigator, 3D oval options, offline/instant answers, and Admin-only results." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-outer: #e4eaf3;
+      --bg-canvas: #f3f6fb;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --border: #d7dee8;
+      --border-soft: #eef2f6;
+      --ink: #0f172a;
+      --ink-2: #475569;
+      --ink-3: #64748b;
+
+      --accent: #1d4ed8;
+      --accent-mid: #2563eb;
+      --accent-dark: #1e3a8a;
+      --accent-tint: #eff6ff;
+
+      --sent: #059669;
+      --sent-dark: #047857;
+      --sent-bg: #ecfdf5;
+      --sent-border: #a7f3d0;
+
+      --offline: #2563eb;
+      --offline-dark: #1d4ed8;
+      --offline-bg: #eff6ff;
+      --offline-border: #bfdbfe;
+
+      --skip: #d97706;
+      --skip-dark: #b45309;
+      --skip-bg: #fffbeb;
+      --skip-border: #fde68a;
+
+      --wrong: #b91c1c;
+      --wrong-bg: #fef2f2;
+      --wrong-border: #fecaca;
+
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      font-family: var(--font-sans);
+      background: var(--bg-outer);
+      color: var(--ink);
+      min-height: 100dvh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font-family: inherit; touch-action: manipulation; }
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    .app-outer { min-height: 100dvh; display: flex; justify-content: center; background: var(--bg-outer); }
+    .app-shell {
+      width: 100%; max-width: 460px; min-height: 100dvh;
+      background: var(--bg-canvas); display: flex; flex-direction: column; position: relative;
+    }
+    @media (min-width: 480px) {
+      .app-shell {
+        border-left: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+        box-shadow: 0 2px 22px rgba(15, 23, 42, 0.08);
+      }
+    }
+
+    /* Sticky Top Bar */
+    .topbar {
+      position: sticky; top: 0; z-index: 30; min-height: 58px;
+      padding: 8px 14px; padding-top: max(8px, env(safe-area-inset-top));
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .brand-icon {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      box-shadow: 0 3px 0 #1e3a8a;
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 14px; flex-shrink: 0;
+    }
+    .brand-name { font-size: 16px; font-weight: 800; letter-spacing: -0.02em; white-space: nowrap; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .btn-ghost-sm {
+      min-height: 36px; padding: 0 11px; border-radius: 10px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--ink-2); font-size: 12px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+    .btn-ghost-sm:hover { background: var(--surface-muted); color: var(--ink); }
+    .btn-finish-sm {
+      min-height: 36px; padding: 0 12px; border-radius: 999px;
+      border: none; background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      box-shadow: 0 3px 0 #1e3a8a;
+      color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap;
+    }
+    .btn-finish-sm:active { transform: translateY(2px); box-shadow: 0 1px 0 #1e3a8a; }
+
+    .progress-track { height: 4px; width: 100%; background: #e2e8f0; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--sent); transform-origin: left; transition: transform 250ms ease; }
+
+    .screen { flex: 1; display: flex; flex-direction: column; padding: 14px 14px 104px; gap: 14px; }
+    .screen-quiz { flex: 1; display: flex; flex-direction: column; padding: 14px 14px 158px; gap: 14px; }
+    .screen-tight { flex: 1; display: flex; flex-direction: column; padding: 22px 18px 28px; gap: 16px; }
+
+    /* Colorful Sign In / Sign Up Page */
+    .auth-bg {
+      position: relative;
+      flex: 1;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: max(24px, env(safe-area-inset-top)) 18px max(24px, env(safe-area-inset-bottom));
+      gap: 18px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 12%, rgba(251, 191, 36, 0.45) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(56, 189, 248, 0.5) 0%, transparent 45%),
+        radial-gradient(circle at 80% 88%, rgba(244, 114, 182, 0.45) 0%, transparent 45%),
+        linear-gradient(155deg, #2563eb 0%, #7c3aed 52%, #db2777 100%);
+      transition: background 280ms ease;
+    }
+    .auth-bg.signup-theme {
+      background:
+        radial-gradient(circle at 85% 12%, rgba(253, 224, 71, 0.5) 0%, transparent 40%),
+        radial-gradient(circle at 10% 24%, rgba(52, 211, 153, 0.48) 0%, transparent 44%),
+        radial-gradient(circle at 82% 85%, rgba(251, 146, 60, 0.48) 0%, transparent 44%),
+        linear-gradient(150deg, #0891b2 0%, #6366f1 46%, #ec4899 100%);
+    }
+    .auth-orb {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      filter: blur(2px);
+      background: rgba(255, 255, 255, 0.14);
+    }
+    .auth-orb-1 { width: 150px; height: 150px; top: -40px; right: -30px; }
+    .auth-orb-2 { width: 110px; height: 110px; bottom: 80px; left: -34px; background: rgba(254, 240, 138, 0.22); }
+    .auth-orb-3 { width: 64px; height: 64px; top: 140px; right: 26px; background: rgba(167, 243, 208, 0.26); }
+
+    .auth-inner { position: relative; z-index: 2; display: flex; flex-direction: column; gap: 16px; }
+    .auth-brand-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .auth-brand { display: flex; align-items: center; gap: 10px; }
+    .auth-logo {
+      width: 42px; height: 42px; border-radius: 14px;
+      background: linear-gradient(180deg, #fde047 0%, #f59e0b 100%);
+      box-shadow: 0 4px 0 #b45309, 0 8px 18px rgba(0, 0, 0, 0.22);
+      color: #0f172a; font-size: 20px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .auth-brand-text { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.02em; text-shadow: 0 2px 6px rgba(15, 23, 42, 0.2); }
+    .auth-stats-pill {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .auth-title {
+      font-size: 29px; font-weight: 800; color: #fff;
+      letter-spacing: -0.025em; line-height: 1.15;
+      text-shadow: 0 2px 10px rgba(15, 23, 42, 0.2);
+    }
+    .auth-sub { font-size: 14px; color: rgba(255, 255, 255, 0.92); line-height: 1.48; margin-top: 6px; }
+    .auth-meta-strip {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    }
+    .auth-meta-chip {
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(8px);
+      color: #fff;
+    }
+    .auth-meta-val { font-family: var(--font-mono); font-size: 15px; font-weight: 700; line-height: 1.2; }
+    .auth-meta-lbl { font-size: 11px; color: rgba(255, 255, 255, 0.85); margin-top: 2px; font-weight: 600; }
+
+    .auth-card {
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(14px);
+      border-radius: 26px;
+      padding: 18px 16px 20px;
+      border: 1.5px solid rgba(255, 255, 255, 0.7);
+      box-shadow: 0 18px 38px rgba(15, 23, 42, 0.24), 0 4px 0 rgba(255, 255, 255, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .auth-tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5px;
+      padding: 5px; border-radius: 16px; background: #ede9fe;
+    }
+    .auth-tab-btn {
+      min-height: 44px; border: none; border-radius: 12px;
+      background: transparent; color: #4c1d95;
+      font-size: 14px; font-weight: 800; cursor: pointer;
+      transition: background 180ms ease, color 180ms ease, box-shadow 180ms ease;
+    }
+    .auth-tab-btn.active-signin {
+      background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.35);
+    }
+    .auth-tab-btn.active-signup {
+      background: linear-gradient(135deg, #ec4899 0%, #f97316 100%);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(236, 72, 153, 0.35);
+    }
+    .auth-input {
+      width: 100%; min-height: 50px; padding: 0 16px;
+      border: 1.5px solid #e2e8f0; border-radius: 16px;
+      background: #f8fafc; color: var(--ink);
+      font-size: 15px; font-weight: 500; outline: none;
+      transition: border-color 150ms, box-shadow 150ms, background 150ms;
+    }
+    .auth-input:focus {
+      background: #fff;
+      border-color: #7c3aed;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.18);
+    }
+    .auth-bg.signup-theme .auth-input:focus {
+      border-color: #ec4899;
+      box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.18);
+    }
+    .auth-label { font-size: 12px; font-weight: 700; color: #334155; padding-left: 2px; }
+    .btn-auth-signin {
+      min-height: 54px; border-radius: 9999px; border: none;
+      background: linear-gradient(180deg, #4f46e5 0%, #7c3aed 100%);
+      box-shadow: 0 6px 0 #4c1d95, 0 12px 22px rgba(79, 70, 229, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+      color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .btn-auth-signin:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 3px 0 #4c1d95; }
+    .btn-auth-signup {
+      min-height: 54px; border-radius: 9999px; border: none;
+      background: linear-gradient(180deg, #fb7185 0%, #ec4899 52%, #f97316 100%);
+      box-shadow: 0 6px 0 #9d174d, 0 12px 22px rgba(236, 72, 153, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      color: #fff; font-size: 16px; font-weight: 800; cursor: pointer;
+    }
+    .btn-auth-signup:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 3px 0 #9d174d; }
+    .auth-footer {
+      position: relative; z-index: 2;
+      text-align: center; font-size: 12px; font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 1px 4px rgba(15, 23, 42, 0.25);
+    }
+
+    .kicker { font-size: 12px; color: var(--ink-3); }
+    .h1 { font-size: 26px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.18; }
+    .h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+    .lead { font-size: 14px; color: var(--ink-2); line-height: 1.5; }
+
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; }
+    .card-flush { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+    .divider-y > * + * { border-top: 1px solid var(--border-soft); }
+
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; font-weight: 600; color: var(--ink); }
+    .input {
+      width: 100%; min-height: 50px; padding: 0 14px;
+      border: 1px solid #cbd5e1; border-radius: var(--radius-md);
+      background: var(--surface-muted); color: var(--ink);
+      font-size: 15px; outline: none; transition: border-color 150ms, box-shadow 150ms, background 150ms;
+    }
+    .input:focus { background: var(--surface); border-color: var(--accent); box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.16); }
+
+    .btn {
+      min-height: 48px; padding: 0 16px; border-radius: 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      border: 1px solid transparent; white-space: nowrap;
+      transition: transform 90ms ease, box-shadow 90ms ease, opacity 140ms;
+    }
+    .btn:active:not(:disabled) { transform: translateY(2px); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-block { width: 100%; }
+    .btn-primary {
+      background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+      color: #fff; box-shadow: 0 4px 0 #1e3a8a, 0 6px 12px rgba(29, 78, 216, 0.22);
+    }
+    .btn-primary:active:not(:disabled) { box-shadow: 0 2px 0 #1e3a8a; }
+    .btn-sent {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #fff; box-shadow: 0 4px 0 #047857, 0 6px 12px rgba(5, 150, 105, 0.22);
+    }
+    .btn-sent:active:not(:disabled) { box-shadow: 0 2px 0 #047857; }
+    .btn-offline {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+      color: #fff; box-shadow: 0 4px 0 #1d4ed8, 0 6px 12px rgba(37, 99, 235, 0.2);
+    }
+    .btn-offline:active:not(:disabled) { box-shadow: 0 2px 0 #1d4ed8; }
+    .btn-skip {
+      background: linear-gradient(180deg, #fef3c7 0%, #fde68a 100%);
+      color: #92400e; border-color: #f59e0b;
+      box-shadow: 0 4px 0 #d97706;
+    }
+    .btn-skip:active:not(:disabled) { box-shadow: 0 2px 0 #d97706; }
+    .btn-secondary {
+      background: var(--surface); color: var(--ink); border-color: #cbd5e1;
+      box-shadow: 0 3px 0 #cbd5e1; font-weight: 700;
+    }
+    .btn-secondary:active:not(:disabled) { box-shadow: 0 1px 0 #cbd5e1; }
+    .btn-danger { background: var(--wrong); color: #fff; box-shadow: 0 4px 0 #7f1d1d; }
+    .btn-danger-outline {
+      background: var(--surface); color: var(--wrong); border-color: var(--wrong-border);
+      font-weight: 600; min-height: 38px; padding: 0 12px; font-size: 12px; border-radius: 10px; cursor: pointer;
+    }
+    .btn-allow-outline {
+      background: var(--surface); color: var(--sent-dark); border-color: var(--sent-border);
+      font-weight: 600; min-height: 38px; padding: 0 12px; font-size: 12px; border-radius: 10px; cursor: pointer;
+    }
+
+    .alert { padding: 11px 13px; border-radius: var(--radius-md); font-size: 13px; line-height: 1.45; border: 1px solid transparent; }
+    .alert-error { background: var(--wrong-bg); border-color: var(--wrong-border); color: var(--wrong); }
+    .alert-warn { background: var(--skip-bg); border-color: var(--skip-border); color: #92400e; }
+    .alert-ok { background: var(--sent-bg); border-color: var(--sent-border); color: #065f46; }
+    .alert-info { background: var(--offline-bg); border-color: var(--offline-border); color: #1e40af; }
+
+    .stats-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .stats-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    .stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .stat-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 700; color: var(--ink); line-height: 1.1; }
+    .stat-label { font-size: 11px; color: var(--ink-3); margin-top: 3px; font-weight: 600; }
+
+    .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: #e2e8f0; }
+    .seg-btn {
+      min-height: 40px; border: none; border-radius: 9px;
+      background: transparent; color: var(--ink-2); font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.1); }
+
+    /* Quiz Board: Status Indicators + Round Numbered Buttons */
+    .board-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .board-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .board-title { font-size: 13px; font-weight: 800; color: var(--ink); }
+    .board-summary { font-size: 12px; font-weight: 700; color: var(--accent); }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--ink-2);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .dot-sent { background: var(--sent); }
+    .dot-offline { background: var(--offline); }
+    .dot-skip { background: var(--skip); }
+    .dot-none { background: #cbd5e1; }
+
+    .q-palette {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+      gap: 9px;
+      max-height: 156px;
+      overflow-y: auto;
+      padding: 4px 2px 6px;
+    }
+    .q-num-btn {
+      width: 40px;
+      height: 40px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: none;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 90ms ease, box-shadow 90ms ease;
+    }
+    .q-num-btn:active { transform: translateY(2px); }
+
+    .q-num-btn.st-none {
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #334155;
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+    .q-num-btn.st-sent {
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      box-shadow: 0 3px 0 #047857;
+    }
+    .q-num-btn.st-offline {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 100%);
+      color: #fff;
+      box-shadow: 0 3px 0 #1d4ed8;
+    }
+    .q-num-btn.st-skipped {
+      background: linear-gradient(180deg, #fbbf24 0%, #d97706 100%);
+      color: #fff;
+      box-shadow: 0 3px 0 #b45309;
+    }
+    .q-num-btn.is-current {
+      outline: 3px solid #0f172a;
+      outline-offset: 2px;
+      transform: scale(1.06);
+    }
+
+    /* Question Card */
+    .q-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    .q-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .status-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .chip-none { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }
+    .chip-sent { background: var(--sent-bg); color: #065f46; border: 1px solid var(--sent-border); }
+    .chip-offline { background: var(--offline-bg); color: #1e40af; border: 1px solid var(--offline-border); }
+    .chip-skipped { background: var(--skip-bg); color: #92400e; border: 1px solid var(--skip-border); }
+
+    .q-text { font-size: 18px; font-weight: 700; line-height: 1.42; color: var(--ink); }
+
+    /* 3D Oval Raised Option Buttons */
+    .options-list { display: flex; flex-direction: column; gap: 14px; padding-bottom: 4px; }
+    .opt-oval-3d {
+      width: 100%;
+      min-height: 58px;
+      padding: 11px 18px 11px 12px;
+      border-radius: 9999px;
+      border: 1.5px solid #cbd5e1;
+      background: linear-gradient(180deg, #ffffff 0%, #eef2f7 100%);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      text-align: left;
+      cursor: pointer;
+      box-shadow:
+        0 6px 0 #cbd5e1,
+        0 10px 16px rgba(15, 23, 42, 0.1),
+        inset 0 2px 0 rgba(255, 255, 255, 0.95);
+      transition: transform 90ms ease, box-shadow 90ms ease, background 140ms ease, border-color 140ms ease;
+    }
+    .opt-oval-3d:hover:not(:disabled) {
+      background: linear-gradient(180deg, #ffffff 0%, #e7eef8 100%);
+      border-color: #94a3b8;
+    }
+    .opt-oval-3d:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow:
+        0 2px 0 #cbd5e1,
+        0 4px 8px rgba(15, 23, 42, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    .opt-oval-3d:disabled { cursor: not-allowed; }
+
+    .opt-letter {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid #cbd5e1;
+      background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+      color: #1e293b;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 800;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 3px rgba(15, 23, 42, 0.08);
+    }
+    .opt-text { flex: 1; font-size: 15px; font-weight: 600; line-height: 1.32; word-break: break-word; }
+
+    /* Selected (editable / before send) */
+    .opt-oval-3d.selected {
+      background: linear-gradient(180deg, #60a5fa 0%, #2563eb 52%, #1d4ed8 100%);
+      border-color: #1e40af;
+      color: #ffffff;
+      box-shadow:
+        0 6px 0 #1e3a8a,
+        0 12px 20px rgba(29, 78, 216, 0.3),
+        inset 0 2px 0 rgba(255, 255, 255, 0.4);
+    }
+    .opt-oval-3d.selected:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow:
+        0 2px 0 #1e3a8a,
+        0 4px 10px rgba(29, 78, 216, 0.25);
+    }
+    .opt-oval-3d.selected .opt-letter {
+      background: linear-gradient(180deg, #ffffff 0%, #dbeafe 100%);
+      color: #1d4ed8;
+      border-color: #93c5fd;
+    }
+
+    /* Locked Instant-Sent Chosen Option */
+    .opt-oval-3d.locked-chosen {
+      background: linear-gradient(180deg, #34d399 0%, #059669 58%, #047857 100%);
+      border-color: #047857;
+      color: #ffffff;
+      box-shadow:
+        0 5px 0 #065f46,
+        0 8px 14px rgba(5, 150, 105, 0.25),
+        inset 0 2px 0 rgba(255, 255, 255, 0.32);
+    }
+    .opt-oval-3d.locked-chosen .opt-letter {
+      background: linear-gradient(180deg, #ffffff 0%, #d1fae5 100%);
+      color: #047857;
+      border-color: #6ee7b7;
+    }
+    .opt-oval-3d.locked-dim {
+      opacity: 0.56;
+      background: linear-gradient(180deg, #f8fafc 0%, #edf2f7 100%);
+      box-shadow: 0 3px 0 #cbd5e1;
+    }
+
+    /* Sticky Quiz Bottom Bar */
+    .bottom-bar {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 460px; z-index: 30;
+      background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+    }
+    .action-grid-3 { display: grid; grid-template-columns: auto 1fr 1fr; gap: 8px; }
+    .action-grid-nav { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn-sm-nav { min-height: 40px; font-size: 13px; border-radius: 11px; }
+
+    /* Admin Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 460px; z-index: 30;
+      background: rgba(255, 255, 255, 0.97); backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom);
+      display: grid; grid-template-columns: repeat(3, 1fr);
+    }
+    .nav-btn {
+      height: 60px; border: none; background: transparent; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+      color: var(--ink-3); font-size: 11px; font-weight: 700;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-btn svg { width: 20px; height: 20px; }
+
+    /* Admin Users & Results Tables */
+    .user-row { padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .user-meta { min-width: 0; flex: 1; }
+    .user-name { font-size: 14px; font-weight: 700; color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .user-sub { font-size: 12px; color: var(--ink-3); margin-top: 2px; }
+    .perm-allowed { color: var(--sent-dark); font-weight: 700; }
+    .perm-denied { color: var(--wrong); font-weight: 700; }
+
+    .lb-grid { display: grid; grid-template-columns: 30px 1fr 44px 48px 62px; align-items: center; padding: 11px 12px; gap: 6px; font-size: 13px; }
+    .lb-head { background: var(--surface-muted); font-size: 11px; font-weight: 700; color: var(--ink-3); padding: 10px 12px; }
+    .text-right { text-align: right; }
+
+    .ud-item { padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; }
+    .ud-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .st-right-txt { color: var(--sent-dark); font-size: 12px; font-weight: 800; }
+    .st-wrong-txt { color: var(--wrong); font-size: 12px; font-weight: 800; }
+    .st-skip-txt { color: var(--skip-dark); font-size: 12px; font-weight: 800; }
+
+    .timer-warn { color: var(--skip-dark) !important; }
+    .timer-danger { color: var(--wrong) !important; }
+
+    .spinner { width: 24px; height: 24px; border-radius: 999px; border: 3px solid #dbeafe; border-top-color: var(--accent); animation: spin 0.7s linear infinite; }
+    .spinner-sm { width: 15px; height: 15px; border-width: 2px; border-color: rgba(255,255,255,0.4); border-top-color: #fff; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .center-box { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 44px 16px; text-align: center; }
+
+    .modal-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.52); display: flex; align-items: flex-end; justify-content: center; }
+    @media (min-width: 480px) { .modal-backdrop { align-items: center; padding: 16px; } }
+    .modal-sheet {
+      width: 100%; max-width: 440px; background: var(--surface); border: 1px solid var(--border);
+      border-radius: 24px 24px 0 0; padding: 20px 18px max(20px, env(safe-area-inset-bottom));
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    @media (min-width: 480px) { .modal-sheet { border-radius: 18px; } }
+    .modal-details { background: var(--bg-canvas); border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px 14px; font-family: var(--font-mono); font-size: 12px; color: #334155; line-height: 1.6; }
+    .modal-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .check-circle {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(180deg, #34d399 0%, #059669 100%);
+      box-shadow: 0 5px 0 #047857;
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-outer">
+    <div class="app-shell">
+      <header class="topbar" id="topbar"></header>
+      <div class="progress-track hidden" id="progressTrack">
+        <div class="progress-fill" id="progressFill" style="transform: scaleX(0);"></div>
+      </div>
+
+      <main id="app" style="flex:1; display:flex; flex-direction:column;"></main>
+
+      <div class="bottom-bar hidden" id="quizBottomBar"></div>
+      <nav class="bottom-nav hidden" id="bottomNav" aria-label="Admin navigation"></nav>
+    </div>
+  </div>
+
+  <!-- Confirmation Modal -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <h2 class="h2" id="modalTitle" style="font-size:18px;"></h2>
+      <p class="lead" id="modalDesc"></p>
+      <div class="modal-details hidden" id="modalDetails"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modalCancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="modalConfirm">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =====================================================================
+         HARDCODE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL BELOW
+         (After updating Code.gs, deploy a NEW VERSION: Execute as Me > Anyone)
+         ===================================================================== */
+      const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyk3_Z-USksr6879lP5UXsJwY5DG7VHvDAbbFTp_6fUGbRxVxe_OyepPpRzBcCqqsbx/exec';
+
+      const STORAGE_LAST_NAME = 'quizarena_last_name_v3';
+      const DRAFT_PREFIX = 'quizarena_draft_v3_';
+      const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
+
+      const state = {
+        view: 'login', // 'login' | 'quiz' | 'submitted' | 'results' | 'admin'
+        activeTab: 'quiz',
+        user: null, // { name, role, permission }
+        adminPasswordMem: '', // strictly in memory; never stored in localStorage
+        programme: { userNo: 0, timeLimitMin: 0, timeLimitSec: 0, participantCount: 0, isFull: false },
+        rowNumbers: [],
+
+        // Quiz Board state
+        currentIdx: 0,
+        questionCache: {}, // rowNumber -> { rowNumber, sl, question, options }
+        answersMap: {},    // rowNumber -> { rowNumber, sl, selectedAnswer, mode: 'sent'|'offline'|'skipped', timeTakenSec }
+        selectedOption: null,
+        isLoadingQ: false,
+        qError: '',
+        qNotice: '',
+        quizStartEpoch: 0, // Date.now() ms so timer survives refresh
+        qStartMs: 0,
+        qElapsedSec: 0,
+        totalElapsedSec: 0,
+        timeUpTriggered: false,
+        timerId: null,
+        isSending: false,
+        isFinalizing: false,
+
+        // Submitted receipt (NO score, NO right/wrong!)
+        submissionReceipt: null, // { user, totalQuestions, sentCount, offlineCount, skippedCount, unansweredCount, overallTimeSec, synced, syncError, submittedAt }
+
+        // Admin Results state (Admin only)
+        adminResultsTab: 'rankings', // 'rankings' | 'userdata'
+        userDataFilter: '',
+        leaderboard: [],
+        userDataRows: [],
+        isLoadingResults: false,
+        resultsError: '',
+
+        // Admin Panel state
+        adminUsers: [],
+        adminLoading: false,
+        adminError: '',
+        adminNotice: '',
+        adminSearch: '',
+        isSavingProg: false,
+
+        // Login state
+        authMode: 'signin',
+        loginError: '',
+        isLoggingIn: false,
+      };
+
+      const $app = document.getElementById('app');
+      const $topbar = document.getElementById('topbar');
+      const $progressTrack = document.getElementById('progressTrack');
+      const $progressFill = document.getElementById('progressFill');
+      const $quizBottomBar = document.getElementById('quizBottomBar');
+      const $bottomNav = document.getElementById('bottomNav');
+
+      /* ==================== API Helper (CORS-Safe POST) ==================== */
+      async function callApi(action, payload) {
+        if (!WEB_APP_URL || WEB_APP_URL.indexOf('YOUR_DEPLOYMENT_ID') !== -1) {
+          throw new Error('Please paste your deployed Apps Script Web App URL into WEB_APP_URL inside index.html.');
+        }
+
+        const res = await fetch(WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(Object.assign({ action: action }, payload || {})),
+        });
+
+        if (!res.ok) {
+          throw new Error('Server responded with status ' + res.status + '.');
+        }
+        const data = await res.json();
+        if (!data || data.ok === false) {
+          throw new Error((data && data.error) || 'Request failed.');
+        }
+        return data;
+      }
+
+      /* ==================== Local Draft Storage (No Scores / Answers Key) ==================== */
+      function draftKey(userName) {
+        return DRAFT_PREFIX + String(userName || '').trim().toLowerCase();
+      }
+      function saveDraft() {
+        if (!state.user || !state.rowNumbers.length) return;
+        try {
+          localStorage.setItem(draftKey(state.user.name), JSON.stringify({
+            rowNumbers: state.rowNumbers,
+            answersMap: state.answersMap,
+            quizStartEpoch: state.quizStartEpoch,
+            currentIdx: state.currentIdx,
+          }));
+        } catch (e) {}
+      }
+      function loadDraft(userName, serverRowNumbers) {
+        try {
+          const raw = localStorage.getItem(draftKey(userName));
+          if (!raw) return null;
+          const parsed = JSON.parse(raw);
+          if (!parsed || !Array.isArray(parsed.rowNumbers)) return null;
+          if (parsed.rowNumbers.join(',') !== serverRowNumbers.join(',')) return null;
+          return parsed;
+        } catch (e) { return null; }
+      }
+      function clearDraft(userName) {
+        try { localStorage.removeItem(draftKey(userName)); } catch (e) {}
+      }
+      function loadLastName() {
+        try { return localStorage.getItem(STORAGE_LAST_NAME) || ''; } catch (e) { return ''; }
+      }
+      function saveLastName(name) {
+        try { localStorage.setItem(STORAGE_LAST_NAME, name); } catch (e) {}
+      }
+
+      /* ==================== Helpers ==================== */
+      function esc(str) {
+        return String(str == null ? '' : str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function fmtClock(sec) {
+        const s = Math.max(0, Math.round(sec));
+        const m = Math.floor(s / 60);
+        const r = s % 60;
+        return String(m).padStart(2, '0') + ':' + String(r).padStart(2, '0');
+      }
+
+      function fmtPrecise(sec) {
+        if (sec < 60) return Number(sec || 0).toFixed(1) + 's';
+        return fmtClock(sec);
+      }
+
+      function fmtProgrammeTime(prog) {
+        if (!prog || !prog.timeLimitSec) return 'Unlimited';
+        if (prog.timeLimitSec < 60) return prog.timeLimitSec + 's';
+        if (prog.timeLimitSec % 60 === 0) return (prog.timeLimitSec / 60) + ' min';
+        return fmtClock(prog.timeLimitSec);
+      }
+
+      function getStatusCounts() {
+        let sent = 0, offline = 0, skipped = 0;
+        for (let i = 0; i < state.rowNumbers.length; i++) {
+          const rec = state.answersMap[state.rowNumbers[i]];
+          if (!rec) continue;
+          if (rec.mode === 'sent') sent++;
+          else if (rec.mode === 'offline') offline++;
+          else if (rec.mode === 'skipped') skipped++;
+        }
+        const total = state.rowNumbers.length;
+        const attempted = sent + offline;
+        const unanswered = Math.max(0, total - sent - offline - skipped);
+        return { total: total, attempted: attempted, sent: sent, offline: offline, skipped: skipped, unanswered: unanswered };
+      }
+
+      function showConfirm(opts) {
+        return new Promise(function (resolve) {
+          const $modal = document.getElementById('confirmModal');
+          document.getElementById('modalTitle').textContent = opts.title || 'Confirm';
+          document.getElementById('modalDesc').textContent = opts.description || '';
+          const $details = document.getElementById('modalDetails');
+          if (opts.details && opts.details.length) {
+            $details.innerHTML = opts.details.map(esc).join('<br>');
+            $details.classList.remove('hidden');
+          } else {
+            $details.classList.add('hidden');
+          }
+          const $ok = document.getElementById('modalConfirm');
+          const $cancel = document.getElementById('modalCancel');
+          $ok.textContent = opts.confirmLabel || 'Confirm';
+          $ok.className = 'btn ' + (opts.destructive ? 'btn-danger' : 'btn-primary');
+          $cancel.textContent = opts.cancelLabel || 'Cancel';
+
+          function done(res) {
+            $modal.classList.add('hidden');
+            $ok.onclick = null;
+            $cancel.onclick = null;
+            $modal.onclick = null;
+            resolve(res);
+          }
+          $ok.onclick = function () { done(true); };
+          $cancel.onclick = function () { done(false); };
+          $modal.onclick = function (e) { if (e.target === $modal) done(false); };
+          $modal.classList.remove('hidden');
+        });
+      }
+
+      /* ==================== Timer ==================== */
+      function stopTimer() {
+        if (state.timerId) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        state.timerId = setInterval(function () {
+          if (state.view !== 'quiz') { stopTimer(); return; }
+          const nowMs = Date.now();
+          if (state.quizStartEpoch) {
+            state.totalElapsedSec = Math.max(0, (nowMs - state.quizStartEpoch) / 1000);
+          }
+          if (state.qStartMs) {
+            state.qElapsedSec = Math.max(0, (performance.now() - state.qStartMs) / 1000);
+          }
+
+          const limitSec = state.programme.timeLimitSec || 0;
+          const timerEl = document.getElementById('liveTimerMeta');
+          const subEl = document.getElementById('liveSubMeta');
+
+          if (limitSec > 0) {
+            const remaining = Math.max(0, limitSec - state.totalElapsedSec);
+            if (timerEl) {
+              timerEl.textContent = fmtClock(remaining);
+              timerEl.className = 'mono ' + (remaining <= 15 ? 'timer-danger' : remaining <= 60 ? 'timer-warn' : '');
+              timerEl.style.fontSize = '12px';
+              timerEl.style.fontWeight = '700';
+              timerEl.style.color = remaining > 60 ? 'var(--accent)' : '';
+            }
+            if (subEl) subEl.textContent = 'Time left';
+            if (remaining <= 0 && !state.timeUpTriggered) {
+              state.timeUpTriggered = true;
+              stopTimer();
+              finalizeQuiz(true);
+            }
+          } else {
+            if (timerEl) timerEl.textContent = fmtClock(state.totalElapsedSec);
+            if (subEl) subEl.textContent = 'Elapsed';
+          }
+        }, 250);
+      }
+
+      /* ==================== Initial Programme Load ==================== */
+      async function refreshPublicProgramme() {
+        try {
+          const res = await callApi('getProgramme');
+          if (res.programme) {
+            state.programme = res.programme;
+            if (state.view === 'login') render();
+          }
+        } catch (e) {}
+      }
+
+      /* ==================== Chrome & Navigation ==================== */
+      function isAdmin() {
+        return Boolean(state.user && state.user.role === 'Admin');
+      }
+
+      function renderBottomNav() {
+        // Regular users NEVER see Results / Rankings / Admin nav
+        if (!isAdmin() || state.view === 'quiz' || state.view === 'login') {
+          $bottomNav.classList.add('hidden');
+          return;
+        }
+        const items = [
+          { tab: 'quiz', label: 'Quiz Board', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>' },
+          { tab: 'results', label: 'Results', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>' },
+          { tab: 'admin', label: 'Admin', icon: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>' },
+        ];
+        $bottomNav.classList.remove('hidden');
+        $bottomNav.innerHTML = items.map(function (it) {
+          return '<button type="button" class="nav-btn ' + (state.activeTab === it.tab ? 'active' : '') + '" data-tab="' + it.tab + '">' + it.icon + '<span>' + it.label + '</span></button>';
+        }).join('');
+
+        $bottomNav.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.onclick = function () {
+            const tab = btn.getAttribute('data-tab');
+            state.activeTab = tab;
+            if (tab === 'quiz') {
+              enterQuizBoard();
+            } else if (tab === 'results') {
+              state.view = 'results';
+              loadAdminResults();
+            } else if (tab === 'admin') {
+              state.view = 'admin';
+              loadAdminUsers();
+            }
+            render();
+          };
+        });
+      }
+
+      function renderChrome() {
+        const isLogin = !state.user || state.view === 'login';
+        const isQuiz = state.view === 'quiz';
+        $topbar.classList.toggle('hidden', isLogin);
+        $progressTrack.classList.toggle('hidden', !isQuiz);
+        $quizBottomBar.classList.toggle('hidden', !isQuiz);
+        renderBottomNav();
+        if (isLogin) return;
+
+        if (isQuiz) {
+          const counts = getStatusCounts();
+          const pct = counts.total > 0 ? Math.max(0.02, counts.attempted / counts.total) : 0;
+          $progressFill.style.transform = 'scaleX(' + pct + ')';
+
+          const limitSec = state.programme.timeLimitSec || 0;
+          const timeDisplay = limitSec > 0
+            ? fmtClock(Math.max(0, limitSec - state.totalElapsedSec))
+            : fmtClock(state.totalElapsedSec);
+
+          $topbar.innerHTML =
+            '<div style="min-width:0; display:flex; align-items:center; gap:8px;">' +
+              '<div class="brand-icon" style="width:28px; height:28px; font-size:12px;">Q</div>' +
+              '<div style="min-width:0;">' +
+                '<div class="tabular" style="font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(state.user.name) + '</div>' +
+                '<div id="liveSubMeta" style="font-size:11px; color:var(--ink-3); font-weight:600;">' + (limitSec > 0 ? 'Time left' : 'Elapsed') + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div id="liveTimerMeta" class="mono" style="font-size:13px; font-weight:700; color:var(--accent);">' + timeDisplay + '</div>' +
+            '<div class="topbar-actions">' +
+              (isAdmin() ? '<button type="button" id="topAdminBtn" class="btn-ghost-sm">Admin</button>' : '') +
+              '<button type="button" id="topFinishBtn" class="btn-finish-sm">Submit</button>' +
+            '</div>';
+
+          if (isAdmin()) {
+            document.getElementById('topAdminBtn').onclick = function () {
+              stopTimer();
+              state.activeTab = 'results';
+              state.view = 'results';
+              loadAdminResults();
+              render();
+            };
+          }
+          document.getElementById('topFinishBtn').onclick = confirmFinalizeQuiz;
+        } else {
+          $topbar.innerHTML =
+            '<div class="brand">' +
+              '<div class="brand-icon">Q</div>' +
+              '<span class="brand-name">QuizArena</span>' +
+            '</div>' +
+            (state.user ? '<button type="button" id="topSignOut" class="btn-ghost-sm">Sign out</button>' : '');
+          const signOutBtn = document.getElementById('topSignOut');
+          if (signOutBtn) {
+            signOutBtn.onclick = signOut;
+          }
+        }
+      }
+
+      function signOut() {
+        stopTimer();
+        state.user = null;
+        state.adminPasswordMem = '';
+        state.submissionReceipt = null;
+        state.view = 'login';
+        state.activeTab = 'quiz';
+        render();
+        refreshPublicProgramme();
+      }
+
+      /* ==================== Enter Quiz Board Immediately ==================== */
+      function enterQuizBoard() {
+        state.activeTab = 'quiz';
+        state.view = 'quiz';
+        state.qError = '';
+        state.qNotice = '';
+        state.timeUpTriggered = false;
+
+        if (!state.rowNumbers.length) {
+          render();
+          return;
+        }
+
+        const draft = loadDraft(state.user.name, state.rowNumbers);
+        if (draft) {
+          state.answersMap = draft.answersMap || {};
+          state.quizStartEpoch = draft.quizStartEpoch || Date.now();
+          state.currentIdx = Math.min(Math.max(0, draft.currentIdx || 0), state.rowNumbers.length - 1);
+        } else {
+          state.answersMap = {};
+          state.quizStartEpoch = Date.now();
+          state.currentIdx = 0;
+          saveDraft();
+        }
+
+        goToQuestion(state.currentIdx);
+        startTimer();
+      }
+
+      /* ==================== Login / Sign Up ==================== */
+      function renderLogin() {
+        const lastName = loadLastName();
+        const isSignup = state.authMode === 'signup';
+        const prog = state.programme;
+        const limitValue = prog.userNo > 0
+          ? prog.participantCount + ' / ' + prog.userNo
+          : prog.participantCount + ' joined';
+
+        $app.innerHTML =
+          '<div class="auth-bg ' + (isSignup ? 'signup-theme' : '') + '">' +
+            '<span class="auth-orb auth-orb-1"></span>' +
+            '<span class="auth-orb auth-orb-2"></span>' +
+            '<span class="auth-orb auth-orb-3"></span>' +
+            '<div class="auth-inner">' +
+              '<div class="auth-brand-row">' +
+                '<div class="auth-brand">' +
+                  '<div class="auth-logo">Q</div>' +
+                  '<span class="auth-brand-text">QuizArena</span>' +
+                '</div>' +
+                '<span class="auth-stats-pill">' + (isSignup ? 'New Player' : 'Live Quiz') + '</span>' +
+              '</div>' +
+              '<div>' +
+                '<h1 class="auth-title">' + (isSignup ? 'Join the Quiz!' : 'Ready to Compete?') + '</h1>' +
+                '<p class="auth-sub">' + (isSignup ? 'Create your account in seconds. Every player gets the same questions in a unique shuffled order.' : 'Sign in with your Name and Password to open the Quiz Board right away.') + '</p>' +
+              '</div>' +
+              '<div class="auth-meta-strip">' +
+                '<div class="auth-meta-chip">' +
+                  '<div class="auth-meta-val">' + esc(limitValue) + '</div>' +
+                  '<div class="auth-meta-lbl">Participants</div>' +
+                '</div>' +
+                '<div class="auth-meta-chip">' +
+                  '<div class="auth-meta-val">' + esc(fmtProgrammeTime(prog)) + '</div>' +
+                  '<div class="auth-meta-lbl">Time Limit</div>' +
+                '</div>' +
+              '</div>' +
+              '<div class="auth-card">' +
+                '<div class="auth-tabs" role="tablist">' +
+                  '<button type="button" class="auth-tab-btn ' + (!isSignup ? 'active-signin' : '') + '" id="tabSignin" role="tab">Sign in</button>' +
+                  '<button type="button" class="auth-tab-btn ' + (isSignup ? 'active-signup' : '') + '" id="tabSignup" role="tab">Sign up</button>' +
+                '</div>' +
+                (isSignup && prog.isFull
+                  ? '<div class="alert alert-warn">Programme is full (' + prog.participantCount + ' / ' + prog.userNo + ' participants registered). Please sign in with an existing account.</div>'
+                  : '') +
+                '<form id="loginForm" style="display:flex; flex-direction:column; gap:13px;">' +
+                  '<div class="field">' +
+                    '<label class="auth-label" for="loginName">Your Name</label>' +
+                    '<input id="loginName" class="auth-input" type="text" autocomplete="username" placeholder="Enter your full name" value="' + esc(isSignup ? '' : lastName) + '" />' +
+                  '</div>' +
+                  '<div class="field">' +
+                    '<label class="auth-label" for="loginPass">Password</label>' +
+                    '<input id="loginPass" class="auth-input" type="password" autocomplete="' + (isSignup ? 'new-password' : 'current-password') + '" placeholder="' + (isSignup ? 'Create a password' : 'Enter your password') + '" />' +
+                  '</div>' +
+                  (isSignup
+                    ? '<div class="field"><label class="auth-label" for="loginPassConfirm">Confirm Password</label><input id="loginPassConfirm" class="auth-input" type="password" autocomplete="new-password" placeholder="Re-enter your password" /></div>'
+                    : '') +
+                  (state.loginError ? '<div class="alert alert-error" role="alert">' + esc(state.loginError) + '</div>' : '') +
+                  '<button type="submit" class="btn ' + (isSignup ? 'btn-auth-signup' : 'btn-auth-signin') + ' btn-block" style="margin-top:4px;" ' + (state.isLoggingIn || (isSignup && prog.isFull) ? 'disabled' : '') + '>' +
+                    (state.isLoggingIn
+                      ? '<span class="spinner spinner-sm"></span><span>' + (isSignup ? 'Creating account...' : 'Opening board...') + '</span>'
+                      : (isSignup ? 'Sign Up &amp; Start Quiz' : 'Sign In &amp; Open Board')) +
+                  '</button>' +
+                '</form>' +
+              '</div>' +
+            '</div>' +
+            '<p class="auth-footer">Shuffled questions per user · Results viewable by Admin only</p>' +
+          '</div>';
+
+        document.getElementById('tabSignin').onclick = function () { state.authMode = 'signin'; state.loginError = ''; render(); };
+        document.getElementById('tabSignup').onclick = function () { state.authMode = 'signup'; state.loginError = ''; render(); };
+
+        document.getElementById('loginForm').onsubmit = async function (e) {
+          e.preventDefault();
+          const name = document.getElementById('loginName').value.trim();
+          const pass = document.getElementById('loginPass').value.trim();
+          if (!name || !pass) { state.loginError = 'Please enter both name and password.'; render(); return; }
+          if (isSignup) {
+            const c = document.getElementById('loginPassConfirm').value.trim();
+            if (name.length < 2) { state.loginError = 'Name must be at least 2 characters.'; render(); return; }
+            if (pass.length < 3) { state.loginError = 'Password must be at least 3 characters.'; render(); return; }
+            if (pass !== c) { state.loginError = 'Passwords do not match.'; render(); return; }
+          }
+          state.isLoggingIn = true;
+          state.loginError = '';
+          render();
+          try {
+            const res = await callApi(isSignup ? 'signup' : 'login', { name: name, password: pass });
+            state.user = res.user;
+            state.adminPasswordMem = res.user.role === 'Admin' ? pass : '';
+            if (res.programme) state.programme = res.programme;
+            state.rowNumbers = Array.isArray(res.rowNumbers) ? res.rowNumbers : [];
+            state.questionCache = {};
+            state.submissionReceipt = null;
+            saveLastName(res.user.name);
+            state.isLoggingIn = false;
+
+            // Show Quiz Board immediately after sign in!
+            if (res.user.role === 'Admin' && state.rowNumbers.length === 0) {
+              state.activeTab = 'results';
+              state.view = 'results';
+              loadAdminResults();
+              render();
+            } else {
+              enterQuizBoard();
+            }
+          } catch (err) {
+            state.loginError = err.message || 'Authentication failed.';
+            state.isLoggingIn = false;
+            render();
+          }
+        };
+      }
+
+      /* ==================== Quiz Board Logic ==================== */
+      async function goToQuestion(index, flashNotice) {
+        if (index < 0 || index >= state.rowNumbers.length) return;
+        state.currentIdx = index;
+        state.qError = '';
+        state.qNotice = flashNotice || '';
+        const rowNum = state.rowNumbers[index];
+        const existing = state.answersMap[rowNum];
+        state.selectedOption = existing && existing.mode !== 'skipped' ? existing.selectedAnswer : null;
+        saveDraft();
+
+        // Instant jump from cache when already loaded
+        if (state.questionCache[rowNum]) {
+          state.isLoadingQ = false;
+          state.qStartMs = performance.now();
+          render();
+          return;
+        }
+
+        state.isLoadingQ = true;
+        state.qStartMs = 0;
+        render();
+
+        try {
+          const res = await callApi('getQuestion', { rowNumber: rowNum, fallbackSl: String(index + 1) });
+          if (state.timeUpTriggered || state.view !== 'quiz') return;
+          state.questionCache[rowNum] = res.question;
+          if (state.currentIdx === index) {
+            state.isLoadingQ = false;
+            state.qStartMs = performance.now();
+            render();
+          }
+        } catch (err) {
+          if (state.timeUpTriggered || state.view !== 'quiz') return;
+          if (state.currentIdx === index) {
+            state.isLoadingQ = false;
+            state.qError = err.message || 'Failed to load question.';
+            render();
+          }
+        }
+      }
+
+      function saveCurrentOffline() {
+        const curIdx = state.currentIdx;
+        const rowNum = state.rowNumbers[curIdx];
+        const q = state.questionCache[rowNum];
+        if (!q) return;
+        const existing = state.answersMap[rowNum];
+        if (existing && existing.mode === 'sent') {
+          state.qNotice = 'Already sent instantly and locked.';
+          render();
+          return;
+        }
+        if (!state.selectedOption) {
+          state.qError = 'Select an option first to save offline.';
+          render();
+          return;
+        }
+
+        const prevTime = existing ? Number(existing.timeTakenSec || 0) : 0;
+        const addTime = state.qStartMs ? (performance.now() - state.qStartMs) / 1000 : 0.1;
+        state.answersMap[rowNum] = {
+          rowNumber: rowNum,
+          sl: q.sl,
+          selectedAnswer: state.selectedOption,
+          mode: 'offline',
+          timeTakenSec: Number(Math.max(0.1, prevTime + addTime).toFixed(1)),
+        };
+        state.qStartMs = performance.now();
+        state.qError = '';
+        saveDraft();
+
+        // Auto-advance to the very next question
+        if (curIdx + 1 < state.rowNumbers.length) {
+          goToQuestion(curIdx + 1, 'Q' + (curIdx + 1) + ' saved offline (editable). Now on Q' + (curIdx + 2) + '.');
+        } else {
+          state.qNotice = 'Saved offline — you are on the last question. Tap Finish & Submit or review any numbered button.';
+          render();
+        }
+      }
+
+      function skipCurrent() {
+        const curIdx = state.currentIdx;
+        const rowNum = state.rowNumbers[curIdx];
+        const q = state.questionCache[rowNum];
+        if (!q) return;
+        const existing = state.answersMap[rowNum];
+        if (existing && existing.mode === 'sent') {
+          state.qNotice = 'Already sent instantly and locked.';
+          render();
+          return;
+        }
+
+        const prevTime = existing ? Number(existing.timeTakenSec || 0) : 0;
+        const addTime = state.qStartMs ? (performance.now() - state.qStartMs) / 1000 : 0.1;
+        state.answersMap[rowNum] = {
+          rowNumber: rowNum,
+          sl: q.sl,
+          selectedAnswer: 'Skipped',
+          mode: 'skipped',
+          timeTakenSec: Number(Math.max(0.1, prevTime + addTime).toFixed(1)),
+        };
+        state.selectedOption = null;
+        state.qError = '';
+        saveDraft();
+
+        // Auto-advance to the very next question
+        if (curIdx + 1 < state.rowNumbers.length) {
+          goToQuestion(curIdx + 1, 'Q' + (curIdx + 1) + ' skipped. Now on Q' + (curIdx + 2) + '.');
+        } else {
+          state.qNotice = 'Marked as skipped. You can jump back anytime using the numbered buttons.';
+          render();
+        }
+      }
+
+      async function sendCurrentInstant() {
+        const curIdx = state.currentIdx;
+        const rowNum = state.rowNumbers[curIdx];
+        const q = state.questionCache[rowNum];
+        if (!q || state.isSending) return;
+
+        const existing = state.answersMap[rowNum];
+        if (existing && existing.mode === 'sent') {
+          state.qNotice = 'Already sent instantly and locked.';
+          render();
+          return;
+        }
+        if (!state.selectedOption) {
+          state.qError = 'Select an option first to send instantly.';
+          render();
+          return;
+        }
+
+        const ok = await showConfirm({
+          title: 'Send answer instantly?',
+          description: 'Once sent instantly to the server, this question is LOCKED and cannot be edited.',
+          details: ['Question #' + (curIdx + 1) + ' (SL ' + q.sl + ')', 'Selected: ' + state.selectedOption],
+          confirmLabel: 'Send & lock',
+          cancelLabel: 'Save offline later',
+        });
+        if (!ok) return;
+
+        const chosenAnswer = state.selectedOption;
+        const prevTime = existing ? Number(existing.timeTakenSec || 0) : 0;
+        const elapsed = Number(Math.max(0.1, prevTime + (state.qStartMs ? (performance.now() - state.qStartMs) / 1000 : 0.1)).toFixed(1));
+        state.isSending = true;
+        state.qError = '';
+        state.qNotice = '';
+        render();
+
+        let didAdvance = false;
+        try {
+          await callApi('submitAnswer', {
+            user: state.user.name,
+            rowNumber: rowNum,
+            selectedAnswer: chosenAnswer,
+            skipped: false,
+            timeTakenSec: elapsed,
+          });
+          if (state.timeUpTriggered || state.view !== 'quiz') return;
+
+          state.answersMap[rowNum] = {
+            rowNumber: rowNum,
+            sl: q.sl,
+            selectedAnswer: chosenAnswer,
+            mode: 'sent',
+            timeTakenSec: elapsed,
+          };
+          saveDraft();
+
+          // Auto-advance to the very next question
+          if (curIdx + 1 < state.rowNumbers.length) {
+            state.isSending = false;
+            didAdvance = true;
+            goToQuestion(curIdx + 1, 'Q' + (curIdx + 1) + ' sent & locked. Now on Q' + (curIdx + 2) + '.');
+          } else {
+            state.qNotice = 'Answer sent and locked. You are on the last question — tap Finish & Submit when ready.';
+          }
+        } catch (err) {
+          if (state.timeUpTriggered || state.view !== 'quiz') return;
+          state.qError = (err.message || 'Could not send.') + ' You can tap Save Offline to keep it on your device.';
+        } finally {
+          state.isSending = false;
+          if (!didAdvance) render();
+        }
+      }
+
+      async function confirmFinalizeQuiz() {
+        const counts = getStatusCounts();
+        const ok = await showConfirm({
+          title: 'Submit quiz now?',
+          description: 'All offline-saved answers will be uploaded and graded on the server. Results are private and viewed only by Admin.',
+          details: [
+            'Attempted: ' + counts.attempted + ' / ' + counts.total,
+            'Instant Sent (Locked): ' + counts.sent,
+            'Saved Offline (Uploading now): ' + counts.offline,
+            'Skipped: ' + counts.skipped,
+            'Not Attempted: ' + counts.unanswered,
+          ],
+          confirmLabel: 'Submit quiz',
+          cancelLabel: 'Continue',
+        });
+        if (ok) finalizeQuiz(false);
+      }
+
+      async function finalizeQuiz(timedOut) {
+        if (state.isFinalizing) return;
+        stopTimer();
+        state.isFinalizing = true;
+
+        const counts = getStatusCounts();
+        const rawTotalSec = state.quizStartEpoch
+          ? Math.max(0.1, (Date.now() - state.quizStartEpoch) / 1000)
+          : 0.1;
+        const cappedTotalSec = state.programme.timeLimitSec > 0
+          ? Math.min(state.programme.timeLimitSec, rawTotalSec)
+          : rawTotalSec;
+
+        // Send all recorded answers so server grades accurately without ever re-appending instant-sent rows
+        const payloadAnswers = [];
+        for (let i = 0; i < state.rowNumbers.length; i++) {
+          const rowNum = state.rowNumbers[i];
+          const rec = state.answersMap[rowNum];
+          if (!rec) continue;
+          payloadAnswers.push({
+            rowNumber: rowNum,
+            selectedAnswer: rec.mode === 'skipped' ? 'Skipped' : rec.selectedAnswer,
+            skipped: rec.mode === 'skipped',
+            alreadySent: rec.mode === 'sent',
+            timeTakenSec: Number(rec.timeTakenSec || 0.1),
+          });
+        }
+
+        const receipt = {
+          user: state.user.name,
+          totalQuestions: counts.total,
+          attemptedCount: counts.attempted,
+          sentCount: counts.sent,
+          offlineCount: counts.offline,
+          skippedCount: counts.skipped,
+          unansweredCount: counts.unanswered,
+          overallTimeSec: Number(cappedTotalSec.toFixed(1)),
+          timedOut: Boolean(timedOut),
+          synced: false,
+          syncError: '',
+          submittedAt: new Date().toISOString(),
+          _pendingPayload: payloadAnswers,
+        };
+
+        state.submissionReceipt = receipt;
+        state.view = 'submitted';
+        state.activeTab = 'quiz';
+        render();
+
+        try {
+          await callApi('finalizeQuiz', {
+            user: receipt.user,
+            overallTimeTaken: fmtPrecise(receipt.overallTimeSec),
+            answers: payloadAnswers,
+          });
+          receipt.synced = true;
+          receipt._pendingPayload = null;
+          clearDraft(state.user.name);
+        } catch (err) {
+          receipt.synced = false;
+          receipt.syncError = err.message || 'Upload failed. Please retry.';
+        } finally {
+          state.isFinalizing = false;
+          render();
+        }
+      }
+
+      /* ==================== Render Quiz Board ==================== */
+      function renderQuizBoard() {
+        if (!state.rowNumbers.length) {
+          $app.innerHTML =
+            '<div class="screen">' +
+              '<div class="alert alert-warn">No questions were found in the Data sheet yet.</div>' +
+              '<button type="button" id="reloadBoardBtn" class="btn btn-primary btn-block">Refresh questions</button>' +
+              '<button type="button" id="signOutEmptyBtn" class="btn btn-secondary btn-block">Sign out</button>' +
+            '</div>';
+          $quizBottomBar.innerHTML = '';
+          document.getElementById('reloadBoardBtn').onclick = async function () {
+            try {
+              const res = await callApi('getQuestionCount', { userName: state.user.name });
+              state.rowNumbers = Array.isArray(res.rowNumbers) ? res.rowNumbers : [];
+              if (res.programme) state.programme = res.programme;
+              enterQuizBoard();
+            } catch (err) {
+              await showConfirm({ title: 'Could not refresh', description: err.message, confirmLabel: 'OK', cancelLabel: 'Close' });
+            }
+          };
+          document.getElementById('signOutEmptyBtn').onclick = signOut;
+          return;
+        }
+
+        const counts = getStatusCounts();
+        const paletteHtml = state.rowNumbers.map(function (rowNum, idx) {
+          const rec = state.answersMap[rowNum];
+          let stCls = 'st-none';
+          if (rec) {
+            if (rec.mode === 'sent') stCls = 'st-sent';
+            else if (rec.mode === 'offline') stCls = 'st-offline';
+            else if (rec.mode === 'skipped') stCls = 'st-skipped';
+          }
+          const curCls = idx === state.currentIdx ? 'is-current' : '';
+          return (
+            '<button type="button" class="q-num-btn ' + stCls + ' ' + curCls + '" data-jump-idx="' + idx + '" aria-label="Question ' + (idx + 1) + '">' +
+              (idx + 1) +
+            '</button>'
+          );
+        }).join('');
+
+        const boardCardHtml =
+          '<section class="board-card" aria-label="Question navigator">' +
+            '<div class="board-top">' +
+              '<span class="board-title">Quiz Board</span>' +
+              '<span class="board-summary tabular">Attempted ' + counts.attempted + '/' + counts.total + ' · Skip ' + counts.skipped + '</span>' +
+            '</div>' +
+            '<div class="legend-row">' +
+              '<span class="legend-item"><span class="legend-dot dot-sent"></span>Sent (' + counts.sent + ')</span>' +
+              '<span class="legend-item"><span class="legend-dot dot-offline"></span>Offline (' + counts.offline + ')</span>' +
+              '<span class="legend-item"><span class="legend-dot dot-skip"></span>Skipped (' + counts.skipped + ')</span>' +
+              '<span class="legend-item"><span class="legend-dot dot-none"></span>Left (' + counts.unanswered + ')</span>' +
+            '</div>' +
+            '<div class="q-palette">' + paletteHtml + '</div>' +
+          '</section>';
+
+        const rowNum = state.rowNumbers[state.currentIdx];
+        const existing = state.answersMap[rowNum];
+        const isLockedSent = Boolean(existing && existing.mode === 'sent');
+        const isOfflineSaved = Boolean(existing && existing.mode === 'offline');
+        const isSkipped = Boolean(existing && existing.mode === 'skipped');
+
+        let questionBodyHtml = '';
+        if (state.isLoadingQ) {
+          questionBodyHtml =
+            '<div class="card center-box" style="padding:36px 16px;">' +
+              '<div class="spinner"></div>' +
+              '<div style="font-size:14px; font-weight:700;">Loading question ' + (state.currentIdx + 1) + '...</div>' +
+            '</div>';
+        } else if (!state.questionCache[rowNum]) {
+          questionBodyHtml =
+            '<div class="alert alert-error">' + esc(state.qError || 'Could not load this question.') + '</div>' +
+            '<button type="button" id="retryQBtn" class="btn btn-primary btn-block">Retry question</button>';
+        } else {
+          const q = state.questionCache[rowNum];
+          let chipCls = 'chip-none', chipText = 'Not attempted';
+          if (isLockedSent) { chipCls = 'chip-sent'; chipText = 'Sent · Locked'; }
+          else if (isOfflineSaved) { chipCls = 'chip-offline'; chipText = 'Saved Offline · Editable'; }
+          else if (isSkipped) { chipCls = 'chip-skipped'; chipText = 'Skipped'; }
+
+          const optionsHtml = q.options.map(function (opt, i) {
+            const letter = OPTION_LETTERS[i] || String(i + 1);
+            let cls = 'opt-oval-3d';
+            if (isLockedSent) {
+              cls += existing.selectedAnswer === opt ? ' locked-chosen' : ' locked-dim';
+            } else if (state.selectedOption === opt) {
+              cls += ' selected';
+            }
+            return (
+              '<button type="button" class="' + cls + '" data-opt-idx="' + i + '" ' + (isLockedSent || state.isSending ? 'disabled' : '') + '>' +
+                '<span class="opt-letter">' + letter + '</span>' +
+                '<span class="opt-text">' + esc(opt) + '</span>' +
+              '</button>'
+            );
+          }).join('');
+
+          questionBodyHtml =
+            '<div class="q-card">' +
+              '<div class="q-head">' +
+                '<span class="kicker mono" style="font-weight:700;">Q' + (state.currentIdx + 1) + ' · SL ' + esc(q.sl) + '</span>' +
+                '<span class="status-chip ' + chipCls + '">' + chipText + '</span>' +
+              '</div>' +
+              '<div class="q-text">' + esc(q.question) + '</div>' +
+            '</div>' +
+            (isLockedSent
+              ? '<div class="alert alert-ok">Sent instantly to the server. This answer is locked and cannot be edited.</div>'
+              : '') +
+            (state.qError ? '<div class="alert alert-error">' + esc(state.qError) + '</div>' : '') +
+            (state.qNotice && !isLockedSent ? '<div class="alert alert-info">' + esc(state.qNotice) + '</div>' : '') +
+            '<div class="options-list">' + optionsHtml + '</div>';
+        }
+
+        $app.innerHTML = '<div class="screen-quiz">' + boardCardHtml + questionBodyHtml + '</div>';
+
+        // Wire round numbered jump buttons
+        $app.querySelectorAll('[data-jump-idx]').forEach(function (btn) {
+          btn.onclick = function () {
+            const idx = Number(btn.getAttribute('data-jump-idx'));
+            if (idx !== state.currentIdx) goToQuestion(idx);
+          };
+        });
+
+        const retryBtn = document.getElementById('retryQBtn');
+        if (retryBtn) retryBtn.onclick = function () { goToQuestion(state.currentIdx); };
+
+        // Wire 3D oval raised option buttons
+        const qObj = state.questionCache[rowNum];
+        if (qObj && !isLockedSent) {
+          $app.querySelectorAll('.opt-oval-3d').forEach(function (btn) {
+            btn.onclick = function () {
+              if (state.isSending || isLockedSent) return;
+              state.selectedOption = qObj.options[Number(btn.getAttribute('data-opt-idx'))];
+              state.qError = '';
+              render();
+            };
+          });
+        }
+
+        // Sticky bottom controls
+        const hasPrev = state.currentIdx > 0;
+        const hasNext = state.currentIdx + 1 < state.rowNumbers.length;
+        const disabledAct = state.isLoadingQ || !qObj || state.isSending;
+
+        const actionRow = isLockedSent
+          ? '<div style="text-align:center; font-size:12px; font-weight:700; color:var(--sent-dark); padding:6px 0;">Answer locked — use Next or any numbered button</div>'
+          : (
+            '<div class="action-grid-3">' +
+              '<button type="button" id="skipQBtn" class="btn btn-skip" style="min-height:46px; padding:0 13px; font-size:13px;" ' + (disabledAct ? 'disabled' : '') + '>Skip</button>' +
+              '<button type="button" id="saveOfflineBtn" class="btn btn-offline" style="min-height:46px; font-size:13px;" ' + (disabledAct || !state.selectedOption ? 'disabled' : '') + '>' + (isOfflineSaved ? 'Update Offline' : 'Save Offline') + '</button>' +
+              '<button type="button" id="sendInstantBtn" class="btn btn-sent" style="min-height:46px; font-size:13px;" ' + (disabledAct || !state.selectedOption ? 'disabled' : '') + '>' +
+                (state.isSending ? '<span class="spinner spinner-sm"></span><span>Sending...</span>' : 'Send Instantly') +
+              '</button>' +
+            '</div>'
+          );
+
+        $quizBottomBar.innerHTML =
+          actionRow +
+          '<div class="action-grid-nav">' +
+            '<button type="button" id="prevQBtn" class="btn btn-secondary btn-sm-nav" ' + (!hasPrev ? 'disabled' : '') + '>&larr; Previous</button>' +
+            (hasNext
+              ? '<button type="button" id="nextQBtn" class="btn btn-secondary btn-sm-nav">Next &rarr;</button>'
+              : '<button type="button" id="finishBottomBtn" class="btn btn-primary btn-sm-nav">Finish &amp; Submit</button>') +
+          '</div>';
+
+        const skipBtn = document.getElementById('skipQBtn');
+        if (skipBtn) skipBtn.onclick = skipCurrent;
+        const offBtn = document.getElementById('saveOfflineBtn');
+        if (offBtn) offBtn.onclick = saveCurrentOffline;
+        const sendBtn = document.getElementById('sendInstantBtn');
+        if (sendBtn) sendBtn.onclick = sendCurrentInstant;
+        document.getElementById('prevQBtn').onclick = function () { if (hasPrev) goToQuestion(state.currentIdx - 1); };
+        const nextBtn = document.getElementById('nextQBtn');
+        if (nextBtn) nextBtn.onclick = function () { if (hasNext) goToQuestion(state.currentIdx + 1); };
+        const finBtn = document.getElementById('finishBottomBtn');
+        if (finBtn) finBtn.onclick = confirmFinalizeQuiz;
+      }
+
+      /* ==================== Submitted Confirmation (NO Results Shown to Users) ==================== */
+      function renderSubmitted() {
+        const r = state.submissionReceipt;
+        if (!r) { signOut(); return; }
+
+        $app.innerHTML =
+          '<div class="screen" style="justify-content:center; gap:18px;">' +
+            '<div class="card" style="text-align:center; display:flex; flex-direction:column; gap:14px; padding:26px 18px;">' +
+              '<div class="check-circle">' +
+                '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' +
+              '</div>' +
+              '<div>' +
+                '<h1 class="h2">' + (state.isFinalizing ? 'Submitting quiz...' : r.synced ? 'Quiz submitted' : 'Upload pending') + '</h1>' +
+                '<p class="lead" style="margin-top:6px;">' + esc(r.user) + (r.timedOut ? ' · Time limit ended' : '') + '</p>' +
+              '</div>' +
+              (state.isFinalizing
+                ? '<div class="center-box" style="padding:12px;"><div class="spinner"></div><div class="kicker">Saving your answers to Google Sheets...</div></div>'
+                : r.synced
+                  ? '<div class="alert alert-ok" style="text-align:center;">Your answers have been saved securely. <strong>Results are private and can be viewed only by the Admin.</strong></div>'
+                  : '<div class="alert alert-error" style="text-align:left;">Could not finish uploading: ' + esc(r.syncError) + '</div>'
+              ) +
+              '<div class="stats-4" style="padding-top:12px; border-top:1px solid var(--border-soft);">' +
+                '<div><div class="stat-num" style="font-size:19px; color:var(--sent-dark);">' + r.sentCount + '</div><div class="stat-label">Sent</div></div>' +
+                '<div><div class="stat-num" style="font-size:19px; color:var(--offline-dark);">' + r.offlineCount + '</div><div class="stat-label">Offline</div></div>' +
+                '<div><div class="stat-num" style="font-size:19px; color:var(--skip-dark);">' + r.skippedCount + '</div><div class="stat-label">Skipped</div></div>' +
+                '<div><div class="stat-num" style="font-size:19px; color:var(--ink-2);">' + r.unansweredCount + '</div><div class="stat-label">Left</div></div>' +
+              '</div>' +
+              '<div class="kicker mono">Overall time: ' + fmtPrecise(r.overallTimeSec) + '</div>' +
+            '</div>' +
+            (!state.isFinalizing && !r.synced
+              ? '<button type="button" id="retryUploadBtn" class="btn btn-primary btn-block">Retry upload now</button>'
+              : '') +
+            (isAdmin()
+              ? '<button type="button" id="viewAdminResBtn" class="btn btn-primary btn-block">View Results (Admin)</button>'
+              : '') +
+            '<button type="button" id="doneSignOutBtn" class="btn btn-secondary btn-block">Sign out</button>' +
+          '</div>';
+
+        const retryBtn = document.getElementById('retryUploadBtn');
+        if (retryBtn) {
+          retryBtn.onclick = async function () {
+            state.isFinalizing = true;
+            render();
+            try {
+              await callApi('finalizeQuiz', {
+                user: r.user,
+                overallTimeTaken: fmtPrecise(r.overallTimeSec),
+                answers: r._pendingPayload || [],
+              });
+              r.synced = true;
+              r.syncError = '';
+              r._pendingPayload = null;
+              clearDraft(r.user);
+            } catch (err) {
+              r.syncError = err.message || 'Retry failed.';
+            } finally {
+              state.isFinalizing = false;
+              render();
+            }
+          };
+        }
+        const adminResBtn = document.getElementById('viewAdminResBtn');
+        if (adminResBtn) {
+          adminResBtn.onclick = function () {
+            state.activeTab = 'results';
+            state.view = 'results';
+            loadAdminResults();
+            render();
+          };
+        }
+        document.getElementById('doneSignOutBtn').onclick = signOut;
+      }
+
+      /* ==================== Admin-Only Results & Answer Log ==================== */
+      async function loadAdminResults() {
+        if (!isAdmin()) return;
+        state.isLoadingResults = true;
+        state.resultsError = '';
+        render();
+        try {
+          const res = await callApi('adminGetResults', {
+            adminName: state.user.name,
+            adminPassword: state.adminPasswordMem,
+          });
+          state.leaderboard = Array.isArray(res.entries) ? res.entries : [];
+          state.userDataRows = Array.isArray(res.userData) ? res.userData : [];
+        } catch (err) {
+          state.resultsError = err.message || 'Could not load results.';
+        } finally {
+          state.isLoadingResults = false;
+          render();
+        }
+      }
+
+      function renderAdminResults() {
+        if (!isAdmin()) { signOut(); return; }
+        const isRank = state.adminResultsTab === 'rankings';
+        const udQuery = state.userDataFilter.trim().toLowerCase();
+        const filteredUd = state.userDataRows.filter(function (r) {
+          if (!udQuery) return true;
+          return (
+            String(r.user || '').toLowerCase().indexOf(udQuery) !== -1 ||
+            String(r.question || '').toLowerCase().indexOf(udQuery) !== -1
+          );
+        });
+
+        let bodyHtml = '';
+        if (state.isLoadingResults && !state.leaderboard.length && !state.userDataRows.length) {
+          bodyHtml = '<div class="card center-box"><div class="spinner"></div><div class="kicker">Loading results...</div></div>';
+        } else if (state.resultsError) {
+          bodyHtml = '<div class="alert alert-error">' + esc(state.resultsError) + '</div>';
+        } else if (isRank) {
+          if (!state.leaderboard.length) {
+            bodyHtml = '<div class="card center-box" style="padding:36px 20px;"><div style="font-size:15px; font-weight:700;">No results submitted yet</div><div class="kicker">Contestant scores appear here after they submit.</div></div>';
+          } else {
+            const rows = state.leaderboard.map(function (e) {
+              return (
+                '<div class="lb-grid">' +
+                  '<span class="mono" style="font-weight:800; color:' + (e.rank === 1 ? 'var(--accent)' : 'var(--ink-3)') + ';">' + e.rank + '</span>' +
+                  '<span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(e.user) + '</span>' +
+                  '<span class="mono text-right" style="font-weight:800; color:var(--sent-dark);">' + e.correctAnswers + '</span>' +
+                  '<span class="mono text-right" style="font-weight:700; color:var(--wrong);">' + (e.wrongAnswers != null ? e.wrongAnswers : 0) + '</span>' +
+                  '<span class="mono text-right" style="font-size:12px; color:var(--ink-2);">' + esc(e.overallTimeDisplay) + '</span>' +
+                '</div>'
+              );
+            }).join('');
+            bodyHtml =
+              '<p class="kicker" style="margin-top:-4px;">Ranked by: most correct answers, then least time taken.</p>' +
+              '<div class="card-flush divider-y">' +
+                '<div class="lb-grid lb-head"><span>#</span><span>User</span><span class="text-right">Right</span><span class="text-right">Wrong</span><span class="text-right">Time</span></div>' +
+                rows +
+              '</div>';
+          }
+        } else {
+          const filterInputHtml =
+            '<input id="udFilterInput" class="input" type="search" placeholder="Filter by user or question..." value="' + esc(state.userDataFilter) + '" style="min-height:44px; font-size:14px;" />';
+          if (!filteredUd.length) {
+            bodyHtml = filterInputHtml + '<div class="card center-box" style="padding:36px 20px;"><div style="font-size:15px; font-weight:700;">No matching answer rows</div><div class="kicker">Instant-sent and offline-uploaded rows appear here.</div></div>';
+          } else {
+            const rows = filteredUd.map(function (r) {
+              const stLow = String(r.status || '').toLowerCase();
+              const stCls = stLow === 'right' ? 'st-right-txt' : stLow === 'skipped' ? 'st-skip-txt' : 'st-wrong-txt';
+              return (
+                '<div class="ud-item">' +
+                  '<div class="ud-top">' +
+                    '<span class="kicker mono">' + (r.user ? '<strong style="color:var(--ink);">' + esc(r.user) + '</strong> · ' : '') + 'SL ' + esc(r.sl) + ' · ' + esc(r.timeTaken) + '</span>' +
+                    '<span class="' + stCls + '">' + esc(r.status) + '</span>' +
+                  '</div>' +
+                  '<div style="font-size:13px; font-weight:700; line-height:1.35;">' + esc(r.question) + '</div>' +
+                  '<div style="font-size:12px; color:var(--ink-2);">Answer: <strong>' + esc(r.answer) + '</strong></div>' +
+                '</div>'
+              );
+            }).join('');
+            bodyHtml = filterInputHtml + '<div class="card-flush divider-y">' + rows + '</div>';
+          }
+        }
+
+        $app.innerHTML =
+          '<div class="screen">' +
+            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">' +
+              '<div><h1 class="h2">Results (Admin only)</h1><p class="kicker">Hidden from regular users</p></div>' +
+              '<button type="button" id="refreshResBtn" class="btn-ghost-sm">Refresh</button>' +
+            '</div>' +
+            '<div class="seg-tabs">' +
+              '<button type="button" class="seg-btn ' + (isRank ? 'active' : '') + '" id="resTabRank">Rankings (' + state.leaderboard.length + ')</button>' +
+              '<button type="button" class="seg-btn ' + (!isRank ? 'active' : '') + '" id="resTabUd">User Data (' + state.userDataRows.length + ')</button>' +
+            '</div>' +
+            bodyHtml +
+          '</div>';
+
+        document.getElementById('refreshResBtn').onclick = loadAdminResults;
+        document.getElementById('resTabRank').onclick = function () { state.adminResultsTab = 'rankings'; render(); };
+        document.getElementById('resTabUd').onclick = function () { state.adminResultsTab = 'userdata'; render(); };
+        const udFilterEl = document.getElementById('udFilterInput');
+        if (udFilterEl) {
+          udFilterEl.oninput = function () {
+            state.userDataFilter = udFilterEl.value;
+            const pos = udFilterEl.selectionStart;
+            render();
+            const nextEl = document.getElementById('udFilterInput');
+            if (nextEl) { nextEl.focus(); nextEl.setSelectionRange(pos, pos); }
+          };
+        }
+      }
+
+      /* ==================== Admin Panel (Set Programme + Permissions) ==================== */
+      async function loadAdminUsers() {
+        if (!isAdmin()) return;
+        state.adminLoading = true;
+        state.adminError = '';
+        render();
+        try {
+          const res = await callApi('adminGetUsers', {
+            adminName: state.user.name,
+            adminPassword: state.adminPasswordMem,
+          });
+          state.adminUsers = Array.isArray(res.users) ? res.users : [];
+          if (res.programme) state.programme = res.programme;
+        } catch (err) {
+          state.adminError = err.message || 'Could not load admin data.';
+        } finally {
+          state.adminLoading = false;
+          render();
+        }
+      }
+
+      function renderAdmin() {
+        if (!isAdmin()) { signOut(); return; }
+        const prog = state.programme;
+        const query = state.adminSearch.trim().toLowerCase();
+        const filteredUsers = state.adminUsers.filter(function (u) {
+          return !query || u.name.toLowerCase().indexOf(query) !== -1;
+        });
+
+        const usersHtml = !filteredUsers.length
+          ? '<div style="padding:20px; text-align:center;" class="kicker">No matching accounts.</div>'
+          : filteredUsers.map(function (u) {
+              const isSelf = u.name.toLowerCase() === state.user.name.toLowerCase();
+              const isAllowed = u.permission === 'Allowed';
+              return (
+                '<div class="user-row">' +
+                  '<div class="user-meta">' +
+                    '<div class="user-name">' + esc(u.name) + (isSelf ? ' (You)' : '') + '</div>' +
+                    '<div class="user-sub">' + esc(u.role) + ' · <span class="' + (isAllowed ? 'perm-allowed' : 'perm-denied') + '">' + esc(u.permission) + '</span></div>' +
+                  '</div>' +
+                  (!isSelf
+                    ? '<button type="button" class="' + (isAllowed ? 'btn-danger-outline' : 'btn-allow-outline') + '" data-toggle-user="' + esc(u.name) + '" data-next-perm="' + (isAllowed ? 'Denied' : 'Allowed') + '">' + (isAllowed ? 'Deny' : 'Allow') + '</button>'
+                    : '<span class="kicker">Active</span>') +
+                '</div>'
+              );
+            }).join('');
+
+        $app.innerHTML =
+          '<div class="screen">' +
+            '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">' +
+              '<div><h1 class="h2">Admin panel</h1><p class="kicker">Set Programme &amp; user permissions</p></div>' +
+              '<button type="button" id="adminRefreshBtn" class="btn-ghost-sm">Refresh</button>' +
+            '</div>' +
+            (state.adminError ? '<div class="alert alert-error">' + esc(state.adminError) + '</div>' : '') +
+            (state.adminNotice ? '<div class="alert alert-ok">' + esc(state.adminNotice) + '</div>' : '') +
+            '<form id="progForm" class="card" style="display:flex; flex-direction:column; gap:14px;">' +
+              '<p style="font-size:14px; font-weight:700;">Set Programme</p>' +
+              '<div class="stats-2">' +
+                '<div class="field">' +
+                  '<label for="progUserNo">Participant no (max)</label>' +
+                  '<input id="progUserNo" class="input mono" type="number" min="0" step="1" value="' + esc(prog.userNo) + '" placeholder="0 = unlimited" />' +
+                '</div>' +
+                '<div class="field">' +
+                  '<label for="progTimeMin">Time limit (minutes)</label>' +
+                  '<input id="progTimeMin" class="input mono" type="number" min="0" step="0.5" value="' + esc(prog.timeLimitMin) + '" placeholder="0 = no limit" />' +
+                '</div>' +
+              '</div>' +
+              '<p class="kicker tabular">Registered participants: ' + prog.participantCount + (prog.userNo > 0 ? ' / ' + prog.userNo : ' (no cap)') + ' · Set 0 for unlimited</p>' +
+              '<button type="submit" class="btn btn-primary btn-block" ' + (state.isSavingProg ? 'disabled' : '') + '>' +
+                (state.isSavingProg ? 'Saving...' : 'Save programme settings') +
+              '</button>' +
+            '</form>' +
+            '<div style="display:flex; flex-direction:column; gap:10px;">' +
+              '<span style="font-size:14px; font-weight:700;">User permissions (' + state.adminUsers.length + ')</span>' +
+              '<input id="adminSearchInput" class="input" type="search" placeholder="Search user name..." value="' + esc(state.adminSearch) + '" style="min-height:44px; font-size:14px;" />' +
+              (state.adminLoading && !state.adminUsers.length
+                ? '<div class="card center-box"><div class="spinner"></div><div class="kicker">Loading users...</div></div>'
+                : '<div class="card-flush divider-y">' + usersHtml + '</div>') +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('adminRefreshBtn').onclick = function () { state.adminNotice = ''; loadAdminUsers(); };
+
+        const searchEl = document.getElementById('adminSearchInput');
+        searchEl.oninput = function () {
+          state.adminSearch = searchEl.value;
+          const cursorPos = searchEl.selectionStart;
+          render();
+          const newEl = document.getElementById('adminSearchInput');
+          if (newEl) { newEl.focus(); newEl.setSelectionRange(cursorPos, cursorPos); }
+        };
+
+        document.getElementById('progForm').onsubmit = async function (e) {
+          e.preventDefault();
+          const userNo = Math.max(0, Math.floor(Number(document.getElementById('progUserNo').value || 0)));
+          const timeLimitMin = Math.max(0, Number(document.getElementById('progTimeMin').value || 0));
+          const ok = await showConfirm({
+            title: 'Update Set Programme?',
+            description: 'Saves the new participant limit and time limit to the Set Programme sheet.',
+            details: [
+              'User No: ' + (userNo > 0 ? userNo : 'Unlimited (0)'),
+              'Time for the Programme: ' + (timeLimitMin > 0 ? timeLimitMin + ' min' : 'Unlimited (0)'),
+            ],
+            confirmLabel: 'Save settings',
+          });
+          if (!ok) return;
+
+          state.isSavingProg = true;
+          state.adminError = '';
+          state.adminNotice = '';
+          render();
+          try {
+            const res = await callApi('updateProgramme', {
+              adminName: state.user.name,
+              adminPassword: state.adminPasswordMem,
+              userNo: userNo,
+              timeLimitMin: timeLimitMin,
+            });
+            if (res.programme) state.programme = res.programme;
+            state.adminNotice = 'Programme settings saved.';
+          } catch (err) {
+            state.adminError = err.message || 'Could not update programme.';
+          } finally {
+            state.isSavingProg = false;
+            render();
+          }
+        };
+
+        $app.querySelectorAll('[data-toggle-user]').forEach(function (btn) {
+          btn.onclick = async function () {
+            const targetName = btn.getAttribute('data-toggle-user');
+            const nextPerm = btn.getAttribute('data-next-perm');
+            const ok = await showConfirm({
+              title: (nextPerm === 'Denied' ? 'Deny' : 'Allow') + ' "' + targetName + '"?',
+              description: 'Updates the Permission column in the User sheet.',
+              details: ['User: ' + targetName, 'New Permission: ' + nextPerm],
+              confirmLabel: nextPerm === 'Denied' ? 'Deny access' : 'Allow access',
+              destructive: nextPerm === 'Denied',
+            });
+            if (!ok) return;
+            state.adminError = '';
+            state.adminNotice = '';
+            try {
+              await callApi('adminSetUserPermission', {
+                adminName: state.user.name,
+                adminPassword: state.adminPasswordMem,
+                targetName: targetName,
+                permission: nextPerm,
+              });
+              state.adminUsers = state.adminUsers.map(function (u) {
+                return u.name === targetName ? Object.assign({}, u, { permission: nextPerm }) : u;
+              });
+              state.adminNotice = targetName + ' is now ' + nextPerm + '.';
+              render();
+            } catch (err) {
+              state.adminError = err.message || 'Could not update permission.';
+              render();
+            }
+          };
+        });
+      }
+
+      /* ==================== Main Render ==================== */
+      function render() {
+        renderChrome();
+        if (!state.user || state.view === 'login') renderLogin();
+        else if (state.view === 'quiz') renderQuizBoard();
+        else if (state.view === 'submitted') renderSubmitted();
+        else if (state.view === 'results') renderAdminResults();
+        else if (state.view === 'admin') renderAdmin();
+      }
+
+      render();
+      refreshPublicProgramme();
+    })();
+  </script>
+</body>
+</html>
