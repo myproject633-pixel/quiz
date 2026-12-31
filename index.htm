@@ -638,6 +638,251 @@
       color: #fff; display: flex; align-items: center; justify-content: center;
       margin: 0 auto;
     }
+
+    /* Round Status Indicators (Green Live / Amber Wait / Red Closed) */
+    .round-dot {
+      width: 12px; height: 12px; border-radius: 50%;
+      display: inline-block; flex-shrink: 0; position: relative;
+    }
+    .round-dot-sm { width: 9px; height: 9px; }
+    .round-dot-green {
+      background: #10b981;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulseGreen 1.8s infinite;
+    }
+    .round-dot-amber {
+      background: #f59e0b;
+      box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65);
+      animation: pulseAmber 2s infinite;
+    }
+    .round-dot-red {
+      background: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.22);
+    }
+    .round-dot-slate {
+      background: #94a3b8;
+    }
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+    @keyframes pulseAmber {
+      0% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.65); }
+      70% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0); }
+    }
+
+    /* Waiting Room (Hidden Question Board until Admin Starts Quiz) */
+    .wait-hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 22px;
+      padding: 24px 18px;
+      background: linear-gradient(150deg, #1d4ed8 0%, #4f46e5 55%, #7c3aed 100%);
+      color: #fff;
+      text-align: center;
+      box-shadow: 0 12px 26px rgba(29, 78, 216, 0.24);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .wait-hero.is-synced {
+      background: linear-gradient(150deg, #047857 0%, #059669 48%, #0284c7 100%);
+      box-shadow: 0 12px 26px rgba(5, 150, 105, 0.26);
+    }
+    .wait-orb {
+      width: 68px; height: 68px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .sync-status-bar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px; border-radius: 14px;
+      background: var(--surface); border: 1.5px solid var(--border);
+      font-size: 13px; font-weight: 700; color: var(--ink);
+    }
+    .sync-status-bar.synced {
+      background: var(--sent-bg); border-color: var(--sent-border); color: #065f46;
+    }
+
+    /* Admin Quiz Control Card */
+    .control-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.05);
+    }
+    .control-status-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 12px; background: var(--surface-muted);
+      border: 1px solid var(--border-soft);
+    }
+    .control-status-left {
+      display: flex; align-items: center; gap: 9px; font-size: 13px; font-weight: 800;
+    }
+    .btn-start-quiz {
+      background: linear-gradient(180deg, #22c55e 0%, #059669 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #047857, 0 10px 18px rgba(5, 150, 105, 0.28);
+      min-height: 52px; font-size: 15px; font-weight: 800; border-radius: 9999px;
+    }
+    .btn-start-quiz:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #047857; }
+    .btn-close-quiz {
+      background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+      color: #fff;
+      box-shadow: 0 5px 0 #92400e, 0 10px 18px rgba(217, 119, 6, 0.25);
+      min-height: 48px; font-size: 14px; font-weight: 800; border-radius: 9999px;
+    }
+    .btn-close-quiz:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 #92400e; }
+    .btn-reset-quiz {
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      color: #fff;
+      box-shadow: 0 4px 0 #7f1d1d, 0 8px 14px rgba(185, 28, 28, 0.22);
+      min-height: 46px; font-size: 14px; font-weight: 800; border-radius: 14px;
+    }
+    .btn-reset-quiz:active:not(:disabled) { transform: translateY(2px); box-shadow: 0 2px 0 #7f1d1d; }
+
+    /* Animated Winner Cup & Consolation Cup Cards */
+    .trophy-card {
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      padding: 26px 18px 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .trophy-card-winner {
+      background:
+        radial-gradient(circle at 50% 28%, rgba(254, 240, 138, 0.58) 0%, transparent 58%),
+        linear-gradient(155deg, #f59e0b 0%, #d97706 48%, #b45309 100%);
+      color: #fff;
+      border: 2px solid #fde047;
+      box-shadow: 0 14px 32px rgba(217, 119, 6, 0.36);
+    }
+    .trophy-card-consolation {
+      background:
+        radial-gradient(circle at 50% 26%, rgba(191, 219, 254, 0.42) 0%, transparent 60%),
+        linear-gradient(155deg, #475569 0%, #334155 52%, #1e293b 100%);
+      color: #fff;
+      border: 2px solid #94a3b8;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.28);
+    }
+    .cup-stage {
+      position: relative;
+      width: 132px;
+      height: 132px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 2px auto 0;
+    }
+    .cup-halo-gold {
+      position: absolute;
+      inset: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(254, 249, 195, 0.85) 0%, rgba(253, 224, 71, 0.25) 55%, transparent 72%);
+      animation: haloPulse 2s ease-in-out infinite;
+    }
+    .cup-halo-silver {
+      position: absolute;
+      inset: 10px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(226, 232, 240, 0.5) 0%, rgba(148, 163, 184, 0.14) 58%, transparent 75%);
+      animation: haloPulse 3s ease-in-out infinite;
+    }
+    .cup-winner-svg {
+      position: relative;
+      z-index: 2;
+      width: 108px;
+      height: 108px;
+      filter: drop-shadow(0 10px 14px rgba(120, 53, 15, 0.45));
+      animation: winnerFloat 2.1s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    .cup-consolation-svg {
+      position: relative;
+      z-index: 2;
+      width: 98px;
+      height: 98px;
+      filter: drop-shadow(0 8px 12px rgba(15, 23, 42, 0.45));
+      animation: consolationSway 3.2s ease-in-out infinite;
+      transform-origin: center bottom;
+    }
+    @keyframes winnerFloat {
+      0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+      25% { transform: translateY(-9px) scale(1.06) rotate(-3deg); }
+      50% { transform: translateY(-4px) scale(1.03) rotate(0deg); }
+      75% { transform: translateY(-10px) scale(1.06) rotate(3deg); }
+    }
+    @keyframes consolationSway {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    @keyframes haloPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.72; }
+      50% { transform: scale(1.12); opacity: 1; }
+    }
+    .sparkle-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .confetti-bit {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      opacity: 0;
+      animation: confettiFall 2.8s ease-in infinite;
+    }
+    @keyframes confettiFall {
+      0% { transform: translateY(-16px) rotate(0deg); opacity: 0; }
+      15% { opacity: 1; }
+      85% { opacity: 1; }
+      100% { transform: translateY(270px) rotate(340deg); opacity: 0; }
+    }
+    .sparkle-star {
+      position: absolute;
+      color: #fef08a;
+      font-size: 16px;
+      animation: starTwinkle 1.6s ease-in-out infinite;
+    }
+    @keyframes starTwinkle {
+      0%, 100% { opacity: 0.35; transform: scale(0.7); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    .trophy-stats {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .trophy-stat-num { font-family: var(--font-mono); font-size: 20px; font-weight: 800; line-height: 1.1; }
+    .trophy-stat-lbl { font-size: 11px; opacity: 0.86; font-weight: 600; margin-top: 2px; }
+    .lb-row-winner {
+      background: linear-gradient(90deg, #fef9c3 0%, #fffbeb 100%);
+      border-left: 4px solid #f59e0b;
+    }
+    .lb-row-me {
+      background: #eff6ff;
+    }
+    .modal-check {
+      display: flex; align-items: flex-start; gap: 9px;
+      padding: 10px 12px; border-radius: 12px;
+      background: #fef2f2; border: 1px solid #fecaca;
+      font-size: 13px; color: #7f1d1d; font-weight: 600; cursor: pointer;
+    }
+    .modal-check input { width: 18px; height: 18px; margin-top: 1px; accent-color: #b91c1c; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -661,6 +906,10 @@
       <h2 class="h2" id="modalTitle" style="font-size:18px;"></h2>
       <p class="lead" id="modalDesc"></p>
       <div class="modal-details hidden" id="modalDetails"></div>
+      <label class="modal-check hidden" id="modalCheckWrap">
+        <input type="checkbox" id="modalCheckInput" />
+        <span id="modalCheckLabel"></span>
+      </label>
       <div class="modal-actions">
         <button type="button" class="btn btn-secondary" id="modalCancel">Cancel</button>
         <button type="button" class="btn btn-primary" id="modalConfirm">Confirm</button>
@@ -676,18 +925,29 @@
          HARDCODE YOUR DEPLOYED GOOGLE APPS SCRIPT WEB APP URL BELOW
          (After updating Code.gs, deploy a NEW VERSION: Execute as Me > Anyone)
          ===================================================================== */
-      const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbyk3_Z-USksr6879lP5UXsJwY5DG7VHvDAbbFTp_6fUGbRxVxe_OyepPpRzBcCqqsbx/exec';
+      const WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbxZqhqAJk7hVMT9qj9t_NI4Qn1G-3li7cUX_CCfJ1uQPrdRv2ZYDNGaptCsjKUNzRmuDA/exec';
 
       const STORAGE_LAST_NAME = 'quizarena_last_name_v3';
       const DRAFT_PREFIX = 'quizarena_draft_v3_';
       const OPTION_LETTERS = ['A', 'B', 'C', 'D'];
 
       const state = {
-        view: 'login', // 'login' | 'quiz' | 'submitted' | 'results' | 'admin'
+        view: 'login', // 'login' | 'waiting' | 'quiz' | 'submitted' | 'publicResults' | 'results' | 'admin'
         activeTab: 'quiz',
         user: null, // { name, role, permission }
         adminPasswordMem: '', // strictly in memory; never stored in localStorage
         programme: { userNo: 0, timeLimitMin: 0, timeLimitSec: 0, participantCount: 0, isFull: false },
+        quizState: { status: 'waiting', isStarted: false, isClosed: false, startedAtMs: 0, endsAtMs: 0, closedAtMs: 0, remainingSec: 0, competitionId: '1', serverNowMs: 0 },
+        serverOffsetMs: 0,
+        lastCompetitionId: '',
+        statusPollId: null,
+        isCheckingStatus: false,
+
+        // Background question sync state
+        syncStatus: 'idle', // 'idle' | 'syncing' | 'synced' | 'error'
+        syncError: '',
+        syncedCount: 0,
+
         rowNumbers: [],
 
         // Quiz Board state
@@ -707,8 +967,14 @@
         isSending: false,
         isFinalizing: false,
 
-        // Submitted receipt (NO score, NO right/wrong!)
-        submissionReceipt: null, // { user, totalQuestions, sentCount, offlineCount, skippedCount, unansweredCount, overallTimeSec, synced, syncError, submittedAt }
+        // Submitted receipt (NO score while quiz is open!)
+        submissionReceipt: null,
+
+        // Public Results (Unlocked after Time Over / Admin Close)
+        publicResults: null, // { entries, winner, myResult }
+        isLoadingPublicResults: false,
+        publicResultsError: '',
+        publicRefreshCount: 0,
 
         // Admin Results state (Admin only)
         adminResultsTab: 'rankings', // 'rankings' | 'userdata'
@@ -725,6 +991,8 @@
         adminNotice: '',
         adminSearch: '',
         isSavingProg: false,
+        isTogglingQuiz: false,
+        isResettingData: false,
 
         // Login state
         authMode: 'signin',
@@ -852,6 +1120,18 @@
           } else {
             $details.classList.add('hidden');
           }
+          const $checkWrap = document.getElementById('modalCheckWrap');
+          const $checkInput = document.getElementById('modalCheckInput');
+          const $checkLabel = document.getElementById('modalCheckLabel');
+          if (opts.checkboxLabel) {
+            $checkLabel.textContent = opts.checkboxLabel;
+            $checkInput.checked = Boolean(opts.checkboxDefault);
+            $checkWrap.classList.remove('hidden');
+          } else {
+            $checkInput.checked = false;
+            $checkWrap.classList.add('hidden');
+          }
+
           const $ok = document.getElementById('modalConfirm');
           const $cancel = document.getElementById('modalCancel');
           $ok.textContent = opts.confirmLabel || 'Confirm';
@@ -859,11 +1139,16 @@
           $cancel.textContent = opts.cancelLabel || 'Cancel';
 
           function done(res) {
+            const checked = $checkInput.checked;
             $modal.classList.add('hidden');
             $ok.onclick = null;
             $cancel.onclick = null;
             $modal.onclick = null;
-            resolve(res);
+            if (opts.checkboxLabel) {
+              resolve({ ok: res, checked: checked });
+            } else {
+              resolve(res);
+            }
           }
           $ok.onclick = function () { done(true); };
           $cancel.onclick = function () { done(false); };
@@ -880,10 +1165,34 @@
         }
       }
 
+      function serverNowMs() {
+        return Date.now() + (state.serverOffsetMs || 0);
+      }
+
+      function applyQuizState(qs) {
+        if (!qs) return;
+        if (qs.serverNowMs) {
+          state.serverOffsetMs = Number(qs.serverNowMs) - Date.now();
+        }
+        state.quizState = Object.assign({}, state.quizState, qs);
+      }
+
+      function getSharedRemainingSec() {
+        const qs = state.quizState;
+        if (qs && qs.endsAtMs > 0) {
+          return Math.max(0, (qs.endsAtMs - serverNowMs()) / 1000);
+        }
+        const limitSec = state.programme.timeLimitSec || 0;
+        if (limitSec > 0) {
+          return Math.max(0, limitSec - state.totalElapsedSec);
+        }
+        return -1;
+      }
+
       function startTimer() {
         stopTimer();
         state.timerId = setInterval(function () {
-          if (state.view !== 'quiz') { stopTimer(); return; }
+          if (state.view !== 'quiz' && state.view !== 'submitted') { stopTimer(); return; }
           const nowMs = Date.now();
           if (state.quizStartEpoch) {
             state.totalElapsedSec = Math.max(0, (nowMs - state.quizStartEpoch) / 1000);
@@ -892,24 +1201,37 @@
             state.qElapsedSec = Math.max(0, (performance.now() - state.qStartMs) / 1000);
           }
 
-          const limitSec = state.programme.timeLimitSec || 0;
+          const remaining = getSharedRemainingSec();
           const timerEl = document.getElementById('liveTimerMeta');
           const subEl = document.getElementById('liveSubMeta');
+          const waitCloseEl = document.getElementById('submittedCountdown');
 
-          if (limitSec > 0) {
-            const remaining = Math.max(0, limitSec - state.totalElapsedSec);
-            if (timerEl) {
-              timerEl.textContent = fmtClock(remaining);
-              timerEl.className = 'mono ' + (remaining <= 15 ? 'timer-danger' : remaining <= 60 ? 'timer-warn' : '');
-              timerEl.style.fontSize = '12px';
-              timerEl.style.fontWeight = '700';
-              timerEl.style.color = remaining > 60 ? 'var(--accent)' : '';
+          if (remaining >= 0) {
+            if (state.view === 'quiz') {
+              if (timerEl) {
+                timerEl.textContent = fmtClock(remaining);
+                timerEl.className = 'mono ' + (remaining <= 15 ? 'timer-danger' : remaining <= 60 ? 'timer-warn' : '');
+                timerEl.style.fontSize = '13px';
+                timerEl.style.fontWeight = '700';
+                timerEl.style.color = remaining > 60 ? 'var(--accent)' : '';
+              }
+              if (subEl) subEl.textContent = 'Time left';
             }
-            if (subEl) subEl.textContent = 'Time left';
+            if (waitCloseEl) {
+              waitCloseEl.textContent = fmtClock(remaining);
+            }
             if (remaining <= 0 && !state.timeUpTriggered) {
               state.timeUpTriggered = true;
-              stopTimer();
-              finalizeQuiz(true);
+              if (state.view === 'quiz') {
+                stopTimer();
+                finalizeQuiz(true);
+              } else if (state.view === 'submitted') {
+                state.quizState.status = 'closed';
+                state.quizState.isStarted = false;
+                state.quizState.isClosed = true;
+                stopTimer();
+                openPublicResults();
+              }
             }
           } else {
             if (timerEl) timerEl.textContent = fmtClock(state.totalElapsedSec);
@@ -918,14 +1240,166 @@
         }, 250);
       }
 
+      /* ==================== Background Sync & Live Status Polling ==================== */
+      function stopStatusPoll() {
+        if (state.statusPollId) {
+          clearInterval(state.statusPollId);
+          state.statusPollId = null;
+        }
+      }
+
+      function startStatusPoll() {
+        stopStatusPoll();
+        state.statusPollId = setInterval(function () {
+          if (!state.user || state.view === 'login') { stopStatusPoll(); return; }
+          if (state.view === 'publicResults' && state.publicRefreshCount >= 6) return;
+          pollServerStatus(false);
+        }, 3500);
+      }
+
+      async function pollServerStatus(manual) {
+        if (state.isCheckingStatus) return;
+        state.isCheckingStatus = true;
+        try {
+          const res = await callApi('getProgramme');
+          if (res.programme) state.programme = res.programme;
+          if (res.quizState) {
+            const prevComp = state.lastCompetitionId;
+            const newComp = String(res.quizState.competitionId || '1');
+            applyQuizState(res.quizState);
+
+            // Detect Admin "Reset All Data" for a new competition
+            if (prevComp && newComp !== prevComp) {
+              state.lastCompetitionId = newComp;
+              handleCompetitionResetOnClient();
+              return;
+            }
+            state.lastCompetitionId = newComp;
+
+            // Update Admin status countdown live
+            const adminCd = document.getElementById('adminLiveCountdown');
+            if (adminCd && state.quizState.isStarted && state.quizState.endsAtMs > 0) {
+              adminCd.textContent = fmtClock(Math.max(0, (state.quizState.endsAtMs - serverNowMs()) / 1000));
+            }
+
+            // Transition regular user: WAITING -> LIVE (unhide Question Board!)
+            if (state.view === 'waiting' && state.quizState.isStarted && !isAdmin()) {
+              enterQuizBoard();
+              return;
+            }
+
+            // Transition anyone: LIVE/WAITING/SUBMITTED -> CLOSED (Time Over / Admin Close!)
+            if (state.quizState.isClosed) {
+              if (state.view === 'quiz' && !state.timeUpTriggered) {
+                state.timeUpTriggered = true;
+                stopTimer();
+                finalizeQuiz(true);
+                return;
+              }
+              if (state.view === 'submitted' && !state.isFinalizing) {
+                openPublicResults();
+                return;
+              }
+              if (state.view === 'waiting' && !isAdmin()) {
+                openPublicResults();
+                return;
+              }
+              if (state.view === 'publicResults' && state.publicRefreshCount < 6) {
+                state.publicRefreshCount++;
+                loadPublicResults(true);
+                return;
+              }
+            }
+
+            if (manual && (state.view === 'waiting' || state.view === 'admin')) {
+              render();
+            }
+          }
+        } catch (e) {
+          // Silent background retry
+        } finally {
+          state.isCheckingStatus = false;
+        }
+      }
+
+      function handleCompetitionResetOnClient() {
+        stopTimer();
+        if (state.user) clearDraft(state.user.name);
+        state.answersMap = {};
+        state.questionCache = {};
+        state.selectedOption = null;
+        state.submissionReceipt = null;
+        state.publicResults = null;
+        state.publicRefreshCount = 0;
+        state.leaderboard = [];
+        state.userDataRows = [];
+        state.syncStatus = 'idle';
+        state.syncedCount = 0;
+        state.timeUpTriggered = false;
+
+        if (isAdmin()) {
+          state.adminNotice = 'Competition was reset. Ready to start a new quiz.';
+          loadAdminUsers();
+          render();
+        } else {
+          state.view = 'waiting';
+          state.activeTab = 'quiz';
+          render();
+          prefetchQuestionsInBackground();
+        }
+      }
+
+      async function prefetchQuestionsInBackground() {
+        if (!state.user || state.syncStatus === 'syncing') return;
+        state.syncStatus = 'syncing';
+        state.syncError = '';
+        if (state.view === 'waiting') render();
+        try {
+          const res = await callApi('prefetchQuestions', { userName: state.user.name });
+          if (res.programme) state.programme = res.programme;
+          if (res.quizState) {
+            applyQuizState(res.quizState);
+            state.lastCompetitionId = String(res.quizState.competitionId || '1');
+          }
+          if (Array.isArray(res.rowNumbers)) {
+            state.rowNumbers = res.rowNumbers;
+          }
+          if (Array.isArray(res.questions)) {
+            const cache = {};
+            for (let i = 0; i < res.questions.length; i++) {
+              const q = res.questions[i];
+              if (q && q.rowNumber) cache[q.rowNumber] = q;
+            }
+            state.questionCache = cache;
+            state.syncedCount = res.questions.length;
+          }
+          state.syncStatus = 'synced';
+          state.syncError = '';
+
+          // If Admin started quiz while syncing, enter immediately!
+          if (state.view === 'waiting' && state.quizState.isStarted && !isAdmin()) {
+            enterQuizBoard();
+            return;
+          }
+          if (state.view === 'waiting' && state.quizState.isClosed && !isAdmin()) {
+            openPublicResults();
+            return;
+          }
+          if (state.view === 'waiting') render();
+        } catch (err) {
+          state.syncStatus = 'error';
+          state.syncError = err.message || 'Could not sync questions yet.';
+          if (state.view === 'waiting') render();
+        }
+      }
+
       /* ==================== Initial Programme Load ==================== */
       async function refreshPublicProgramme() {
         try {
           const res = await callApi('getProgramme');
-          if (res.programme) {
-            state.programme = res.programme;
-            if (state.view === 'login') render();
-          }
+          if (res.programme) state.programme = res.programme;
+          if (res.quizState) applyQuizState(res.quizState);
+          if (state.view === 'login') render();
         } catch (e) {}
       }
 
@@ -935,7 +1409,6 @@
       }
 
       function renderBottomNav() {
-        // Regular users NEVER see Results / Rankings / Admin nav
         if (!isAdmin() || state.view === 'quiz' || state.view === 'login') {
           $bottomNav.classList.add('hidden');
           return;
@@ -982,17 +1455,15 @@
           const pct = counts.total > 0 ? Math.max(0.02, counts.attempted / counts.total) : 0;
           $progressFill.style.transform = 'scaleX(' + pct + ')';
 
-          const limitSec = state.programme.timeLimitSec || 0;
-          const timeDisplay = limitSec > 0
-            ? fmtClock(Math.max(0, limitSec - state.totalElapsedSec))
-            : fmtClock(state.totalElapsedSec);
+          const remaining = getSharedRemainingSec();
+          const timeDisplay = remaining >= 0 ? fmtClock(remaining) : fmtClock(state.totalElapsedSec);
 
           $topbar.innerHTML =
             '<div style="min-width:0; display:flex; align-items:center; gap:8px;">' +
-              '<div class="brand-icon" style="width:28px; height:28px; font-size:12px;">Q</div>' +
+              '<span class="round-dot round-dot-sm round-dot-green" title="Quiz is Live"></span>' +
               '<div style="min-width:0;">' +
                 '<div class="tabular" style="font-size:13px; font-weight:800; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(state.user.name) + '</div>' +
-                '<div id="liveSubMeta" style="font-size:11px; color:var(--ink-3); font-weight:600;">' + (limitSec > 0 ? 'Time left' : 'Elapsed') + '</div>' +
+                '<div id="liveSubMeta" style="font-size:11px; color:var(--ink-3); font-weight:600;">' + (remaining >= 0 ? 'Time left' : 'Elapsed') + '</div>' +
               '</div>' +
             '</div>' +
             '<div id="liveTimerMeta" class="mono" style="font-size:13px; font-weight:700; color:var(--accent);">' + timeDisplay + '</div>' +
@@ -1004,18 +1475,20 @@
           if (isAdmin()) {
             document.getElementById('topAdminBtn').onclick = function () {
               stopTimer();
-              state.activeTab = 'results';
-              state.view = 'results';
-              loadAdminResults();
+              state.activeTab = 'admin';
+              state.view = 'admin';
+              loadAdminUsers();
               render();
             };
           }
           document.getElementById('topFinishBtn').onclick = confirmFinalizeQuiz;
         } else {
+          const dotCls = state.quizState.isStarted ? 'round-dot-green' : state.quizState.isClosed ? 'round-dot-red' : 'round-dot-amber';
           $topbar.innerHTML =
             '<div class="brand">' +
               '<div class="brand-icon">Q</div>' +
               '<span class="brand-name">QuizArena</span>' +
+              '<span class="round-dot round-dot-sm ' + dotCls + '" style="margin-left:2px;"></span>' +
             '</div>' +
             (state.user ? '<button type="button" id="topSignOut" class="btn-ghost-sm">Sign out</button>' : '');
           const signOutBtn = document.getElementById('topSignOut');
@@ -1027,16 +1500,21 @@
 
       function signOut() {
         stopTimer();
+        stopStatusPoll();
         state.user = null;
         state.adminPasswordMem = '';
         state.submissionReceipt = null;
+        state.publicResults = null;
+        state.publicRefreshCount = 0;
+        state.syncStatus = 'idle';
+        state.syncedCount = 0;
         state.view = 'login';
         state.activeTab = 'quiz';
         render();
         refreshPublicProgramme();
       }
 
-      /* ==================== Enter Quiz Board Immediately ==================== */
+      /* ==================== Enter Quiz Board (When Admin Permitted) ==================== */
       function enterQuizBoard() {
         state.activeTab = 'quiz';
         state.view = 'quiz';
@@ -1052,17 +1530,58 @@
         const draft = loadDraft(state.user.name, state.rowNumbers);
         if (draft) {
           state.answersMap = draft.answersMap || {};
-          state.quizStartEpoch = draft.quizStartEpoch || Date.now();
+          state.quizStartEpoch = draft.quizStartEpoch || state.quizState.startedAtMs || Date.now();
           state.currentIdx = Math.min(Math.max(0, draft.currentIdx || 0), state.rowNumbers.length - 1);
         } else {
           state.answersMap = {};
-          state.quizStartEpoch = Date.now();
+          state.quizStartEpoch = state.quizState.startedAtMs || Date.now();
           state.currentIdx = 0;
           saveDraft();
         }
 
         goToQuestion(state.currentIdx);
         startTimer();
+        // Background sync remaining questions if not yet fully cached
+        if (state.syncStatus !== 'synced' && state.syncStatus !== 'syncing') {
+          prefetchQuestionsInBackground();
+        }
+      }
+
+      function openPublicResults() {
+        stopTimer();
+        state.view = 'publicResults';
+        state.activeTab = 'results';
+        state.publicRefreshCount = 0;
+        loadPublicResults(false);
+        render();
+      }
+
+      async function loadPublicResults(silent) {
+        if (!silent) {
+          state.isLoadingPublicResults = true;
+          state.publicResultsError = '';
+          render();
+        }
+        try {
+          const res = await callApi('getPublicResults', {
+            userName: state.user ? state.user.name : '',
+          });
+          if (res.quizState) applyQuizState(res.quizState);
+          if (res.programme) state.programme = res.programme;
+          state.publicResults = {
+            entries: Array.isArray(res.entries) ? res.entries : [],
+            winner: res.winner || null,
+            myResult: res.myResult || null,
+          };
+          state.publicResultsError = '';
+        } catch (err) {
+          if (!silent) {
+            state.publicResultsError = err.message || 'Could not load final results.';
+          }
+        } finally {
+          state.isLoadingPublicResults = false;
+          render();
+        }
       }
 
       /* ==================== Login / Sign Up ==================== */
@@ -1155,20 +1674,38 @@
             state.user = res.user;
             state.adminPasswordMem = res.user.role === 'Admin' ? pass : '';
             if (res.programme) state.programme = res.programme;
+            if (res.quizState) {
+              applyQuizState(res.quizState);
+              state.lastCompetitionId = String(res.quizState.competitionId || '1');
+            }
             state.rowNumbers = Array.isArray(res.rowNumbers) ? res.rowNumbers : [];
             state.questionCache = {};
             state.submissionReceipt = null;
+            state.publicResults = null;
+            state.syncStatus = 'idle';
+            state.syncedCount = 0;
             saveLastName(res.user.name);
             state.isLoggingIn = false;
+            startStatusPoll();
 
-            // Show Quiz Board immediately after sign in!
-            if (res.user.role === 'Admin' && state.rowNumbers.length === 0) {
-              state.activeTab = 'results';
-              state.view = 'results';
-              loadAdminResults();
+            if (res.user.role === 'Admin') {
+              // Admin opens Admin Panel first so Start Quiz / Reset / Close are right at hand
+              state.activeTab = 'admin';
+              state.view = 'admin';
+              loadAdminUsers();
               render();
-            } else {
+            } else if (state.quizState.isClosed) {
+              // Competition already closed -> show Trophy Results (Winner / Consolation Cup)
+              openPublicResults();
+            } else if (state.quizState.isStarted) {
+              // Admin already clicked Start Quiz -> jump straight to Quiz Board
               enterQuizBoard();
+            } else {
+              // Question board stays hidden until Admin clicks Start Quiz; sync questions in background!
+              state.activeTab = 'quiz';
+              state.view = 'waiting';
+              render();
+              prefetchQuestionsInBackground();
             }
           } catch (err) {
             state.loginError = err.message || 'Authentication failed.';
@@ -1176,6 +1713,67 @@
             render();
           }
         };
+      }
+
+      /* ==================== Waiting Room (Questions Hidden, Synced in Background) ==================== */
+      function renderWaitingRoom() {
+        const prog = state.programme;
+        const isSynced = state.syncStatus === 'synced';
+        const isSyncErr = state.syncStatus === 'error';
+        const qTotal = isSynced ? state.syncedCount : state.rowNumbers.length;
+
+        const syncBarHtml = isSynced
+          ? '<div class="sync-status-bar synced">' +
+              '<span class="round-dot round-dot-green"></span>' +
+              '<span style="flex:1;">Questions synced in background (' + qTotal + ' ready)</span>' +
+            '</div>'
+          : isSyncErr
+            ? '<div class="sync-status-bar" style="background:var(--wrong-bg); border-color:var(--wrong-border); color:var(--wrong);">' +
+                '<span class="round-dot round-dot-red"></span>' +
+                '<span style="flex:1;">Sync failed: ' + esc(state.syncError) + '</span>' +
+                '<button type="button" id="retrySyncBtn" class="btn-ghost-sm">Retry</button>' +
+              '</div>'
+            : '<div class="sync-status-bar" style="background:var(--offline-bg); border-color:var(--offline-border); color:#1e40af;">' +
+                '<div class="spinner" style="width:16px; height:16px; border-width:2px;"></div>' +
+                '<span style="flex:1;">Syncing questions in background...</span>' +
+              '</div>';
+
+        $app.innerHTML =
+          '<div class="screen">' +
+            '<div class="wait-hero ' + (isSynced ? 'is-synced' : '') + '">' +
+              '<div class="wait-orb">' +
+                '<span class="round-dot ' + (isSynced ? 'round-dot-green' : 'round-dot-amber') + '" style="width:22px; height:22px;"></span>' +
+              '</div>' +
+              '<h1 class="h2" style="color:#fff;">Waiting for Admin to Start Quiz</h1>' +
+              '<p style="font-size:13px; color:rgba(255,255,255,0.92); line-height:1.45;">Hello <strong>' + esc(state.user.name) + '</strong>! The Question Board is hidden until the Admin clicks <strong>Start Quiz</strong>.</p>' +
+            '</div>' +
+            syncBarHtml +
+            '<div class="stats-3">' +
+              '<div class="card" style="padding:12px; text-align:center;">' +
+                '<div class="stat-num" style="font-size:19px;">' + esc(qTotal) + '</div>' +
+                '<div class="stat-label">Questions</div>' +
+              '</div>' +
+              '<div class="card" style="padding:12px; text-align:center;">' +
+                '<div class="stat-num" style="font-size:16px;">' + esc(fmtProgrammeTime(prog)) + '</div>' +
+                '<div class="stat-label">Time Limit</div>' +
+              '</div>' +
+              '<div class="card" style="padding:12px; text-align:center;">' +
+                '<div class="stat-num" style="font-size:19px;">' + esc(prog.participantCount) + '</div>' +
+                '<div class="stat-label">Players</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="alert alert-info">Keep this screen open. As soon as the Admin gives permission, the indicator turns <strong>green</strong> and your Quiz Board opens automatically.</div>' +
+            '<button type="button" id="checkStartNowBtn" class="btn btn-primary btn-block">' +
+              '<span class="round-dot round-dot-sm ' + (isSynced ? 'round-dot-green' : 'round-dot-amber') + '"></span>' +
+              '<span>Check Quiz Status</span>' +
+            '</button>' +
+            '<button type="button" id="waitSignOutBtn" class="btn btn-secondary btn-block">Sign out</button>' +
+          '</div>';
+
+        const retrySyncBtn = document.getElementById('retrySyncBtn');
+        if (retrySyncBtn) retrySyncBtn.onclick = prefetchQuestionsInBackground;
+        document.getElementById('checkStartNowBtn').onclick = function () { pollServerStatus(true); };
+        document.getElementById('waitSignOutBtn').onclick = signOut;
       }
 
       /* ==================== Quiz Board Logic ==================== */
@@ -1433,20 +2031,34 @@
         render();
 
         try {
-          await callApi('finalizeQuiz', {
+          const res = await callApi('finalizeQuiz', {
             user: receipt.user,
             overallTimeTaken: fmtPrecise(receipt.overallTimeSec),
             answers: payloadAnswers,
           });
+          if (res && res.quizState) applyQuizState(res.quizState);
           receipt.synced = true;
           receipt._pendingPayload = null;
           clearDraft(state.user.name);
+          state.isFinalizing = false;
+
+          // If quiz is closed (Time Over / Admin Close), go straight to Winner / Consolation Cup results!
+          if (state.quizState.isClosed || timedOut) {
+            state.quizState.isClosed = true;
+            state.quizState.isStarted = false;
+            state.quizState.status = 'closed';
+            openPublicResults();
+            return;
+          }
         } catch (err) {
           receipt.synced = false;
           receipt.syncError = err.message || 'Upload failed. Please retry.';
         } finally {
           state.isFinalizing = false;
-          render();
+          if (state.view === 'submitted') {
+            startTimer();
+            render();
+          }
         }
       }
 
@@ -1627,13 +2239,14 @@
         if (finBtn) finBtn.onclick = confirmFinalizeQuiz;
       }
 
-      /* ==================== Submitted Confirmation (NO Results Shown to Users) ==================== */
+      /* ==================== Submitted Confirmation (Waits for Time Over to Reveal Cups) ==================== */
       function renderSubmitted() {
         const r = state.submissionReceipt;
         if (!r) { signOut(); return; }
+        const remaining = getSharedRemainingSec();
 
         $app.innerHTML =
-          '<div class="screen" style="justify-content:center; gap:18px;">' +
+          '<div class="screen" style="justify-content:center; gap:16px;">' +
             '<div class="card" style="text-align:center; display:flex; flex-direction:column; gap:14px; padding:26px 18px;">' +
               '<div class="check-circle">' +
                 '<svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>' +
@@ -1645,9 +2258,17 @@
               (state.isFinalizing
                 ? '<div class="center-box" style="padding:12px;"><div class="spinner"></div><div class="kicker">Saving your answers to Google Sheets...</div></div>'
                 : r.synced
-                  ? '<div class="alert alert-ok" style="text-align:center;">Your answers have been saved securely. <strong>Results are private and can be viewed only by the Admin.</strong></div>'
+                  ? '<div class="alert alert-ok" style="text-align:center;">Your answers are saved! <strong>Winner &amp; Consolation Cup results will unlock automatically when the quiz closes.</strong></div>'
                   : '<div class="alert alert-error" style="text-align:left;">Could not finish uploading: ' + esc(r.syncError) + '</div>'
               ) +
+              (r.synced && !state.quizState.isClosed
+                ? '<div style="display:flex; align-items:center; justify-content:center; gap:8px; padding:9px 12px; border-radius:12px; background:var(--skip-bg); border:1px solid var(--skip-border); font-size:13px; font-weight:700; color:#92400e;">' +
+                    '<span class="round-dot round-dot-sm round-dot-amber"></span>' +
+                    (remaining >= 0
+                      ? '<span>Results open in <span id="submittedCountdown" class="mono">' + fmtClock(remaining) + '</span></span>'
+                      : '<span>Waiting for Admin to close quiz</span>') +
+                  '</div>'
+                : '') +
               '<div class="stats-4" style="padding-top:12px; border-top:1px solid var(--border-soft);">' +
                 '<div><div class="stat-num" style="font-size:19px; color:var(--sent-dark);">' + r.sentCount + '</div><div class="stat-label">Sent</div></div>' +
                 '<div><div class="stat-num" style="font-size:19px; color:var(--offline-dark);">' + r.offlineCount + '</div><div class="stat-label">Offline</div></div>' +
@@ -1658,6 +2279,9 @@
             '</div>' +
             (!state.isFinalizing && !r.synced
               ? '<button type="button" id="retryUploadBtn" class="btn btn-primary btn-block">Retry upload now</button>'
+              : '') +
+            (r.synced && state.quizState.isClosed
+              ? '<button type="button" id="openCupsBtn" class="btn btn-primary btn-block">View Final Results</button>'
               : '') +
             (isAdmin()
               ? '<button type="button" id="viewAdminResBtn" class="btn btn-primary btn-block">View Results (Admin)</button>'
@@ -1671,15 +2295,21 @@
             state.isFinalizing = true;
             render();
             try {
-              await callApi('finalizeQuiz', {
+              const res = await callApi('finalizeQuiz', {
                 user: r.user,
                 overallTimeTaken: fmtPrecise(r.overallTimeSec),
                 answers: r._pendingPayload || [],
               });
+              if (res && res.quizState) applyQuizState(res.quizState);
               r.synced = true;
               r.syncError = '';
               r._pendingPayload = null;
               clearDraft(r.user);
+              if (state.quizState.isClosed) {
+                state.isFinalizing = false;
+                openPublicResults();
+                return;
+              }
             } catch (err) {
               r.syncError = err.message || 'Retry failed.';
             } finally {
@@ -1688,6 +2318,8 @@
             }
           };
         }
+        const openCupsBtn = document.getElementById('openCupsBtn');
+        if (openCupsBtn) openCupsBtn.onclick = openPublicResults;
         const adminResBtn = document.getElementById('viewAdminResBtn');
         if (adminResBtn) {
           adminResBtn.onclick = function () {
@@ -1698,6 +2330,185 @@
           };
         }
         document.getElementById('doneSignOutBtn').onclick = signOut;
+      }
+
+      /* ==================== Public Final Results (Animated Winner / Consolation Cup) ==================== */
+      function winnerCupSvg() {
+        return (
+          '<svg class="cup-winner-svg" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<defs>' +
+              '<linearGradient id="goldBody" x1="20" y1="16" x2="108" y2="96" gradientUnits="userSpaceOnUse">' +
+                '<stop offset="0%" stop-color="#fef08a"/>' +
+                '<stop offset="45%" stop-color="#facc15"/>' +
+                '<stop offset="85%" stop-color="#d97706"/>' +
+                '<stop offset="100%" stop-color="#92400e"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="goldRim" x1="24" y1="14" x2="104" y2="28" gradientUnits="userSpaceOnUse">' +
+                '<stop offset="0%" stop-color="#fffbeb"/>' +
+                '<stop offset="50%" stop-color="#fde047"/>' +
+                '<stop offset="100%" stop-color="#b45309"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="goldBase" x1="40" y1="92" x2="88" y2="116" gradientUnits="userSpaceOnUse">' +
+                '<stop offset="0%" stop-color="#fef08a"/>' +
+                '<stop offset="100%" stop-color="#92400e"/>' +
+              '</linearGradient>' +
+            '</defs>' +
+            '<path d="M32 28C16 28 12 48 24 58C30 63 36 62 40 60" stroke="#fde047" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+            '<path d="M96 28C112 28 116 48 104 58C98 63 92 62 88 60" stroke="#f59e0b" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+            '<path d="M32 20H96V52C96 72 81 84 64 84C47 84 32 72 32 52V20Z" fill="url(#goldBody)" stroke="#fffbeb" stroke-width="2"/>' +
+            '<ellipse cx="64" cy="20" rx="32" ry="7" fill="url(#goldRim)" stroke="#fffbeb" stroke-width="1.5"/>' +
+            '<rect x="57" y="82" width="14" height="16" rx="3" fill="url(#goldBody)"/>' +
+            '<path d="M44 98H84L88 108H40L44 98Z" fill="url(#goldBase)" stroke="#fef08a" stroke-width="1.5"/>' +
+            '<rect x="34" y="108" width="60" height="10" rx="4" fill="#78350f" stroke="#fde047" stroke-width="1.5"/>' +
+            '<path d="M64 38L68.2 46.5L77.6 47.9L70.8 54.5L72.4 63.9L64 59.4L55.6 63.9L57.2 54.5L50.4 47.9L59.8 46.5L64 38Z" fill="#fffbeb" stroke="#b45309" stroke-width="1.2"/>' +
+            '<path d="M43 29V50C43 58 46 65 51 70" stroke="rgba(255,255,255,0.65)" stroke-width="4" stroke-linecap="round"/>' +
+          '</svg>'
+        );
+      }
+
+      function consolationCupSvg() {
+        return (
+          '<svg class="cup-consolation-svg" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">' +
+            '<defs>' +
+              '<linearGradient id="silverBody" x1="22" y1="18" x2="106" y2="92" gradientUnits="userSpaceOnUse">' +
+                '<stop offset="0%" stop-color="#f8fafc"/>' +
+                '<stop offset="48%" stop-color="#cbd5e1"/>' +
+                '<stop offset="100%" stop-color="#475569"/>' +
+              '</linearGradient>' +
+              '<linearGradient id="silverBase" x1="40" y1="94" x2="88" y2="116" gradientUnits="userSpaceOnUse">' +
+                '<stop offset="0%" stop-color="#e2e8f0"/>' +
+                '<stop offset="100%" stop-color="#334155"/>' +
+              '</linearGradient>' +
+            '</defs>' +
+            '<path d="M34 30C20 30 16 48 26 57C31 61 36 60 40 58" stroke="#e2e8f0" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
+            '<path d="M94 30C108 30 112 48 102 57C97 61 92 60 88 58" stroke="#94a3b8" stroke-width="6.5" stroke-linecap="round" fill="none"/>' +
+            '<path d="M34 22H94V52C94 70 80 82 64 82C48 82 34 70 34 52V22Z" fill="url(#silverBody)" stroke="#f1f5f9" stroke-width="2"/>' +
+            '<ellipse cx="64" cy="22" rx="30" ry="6.5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.5"/>' +
+            '<rect x="57" y="80" width="14" height="16" rx="3" fill="url(#silverBody)"/>' +
+            '<path d="M44 96H84L88 106H40L44 96Z" fill="url(#silverBase)" stroke="#cbd5e1" stroke-width="1.5"/>' +
+            '<rect x="36" y="106" width="56" height="10" rx="4" fill="#1e293b" stroke="#94a3b8" stroke-width="1.5"/>' +
+            '<path d="M64 40C59 40 55 44 55 48.5C55 56 64 62 64 62C64 62 73 56 73 48.5C73 44 69 40 64 40Z" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.2"/>' +
+            '<path d="M45 31V49C45 57 48 63 52 67" stroke="rgba(255,255,255,0.65)" stroke-width="3.5" stroke-linecap="round"/>' +
+          '</svg>'
+        );
+      }
+
+      function confettiHtml() {
+        const colors = ['#fef08a', '#ffffff', '#34d399', '#60a5fa', '#f472b6', '#fb923c'];
+        const positions = [6, 16, 28, 39, 52, 64, 75, 86, 93, 22, 46, 70];
+        return (
+          '<div class="sparkle-layer">' +
+            positions.map(function (left, i) {
+              const color = colors[i % colors.length];
+              const delay = ((i * 0.27) % 2.4).toFixed(2);
+              const dur = (2.2 + (i % 4) * 0.35).toFixed(2);
+              return '<span class="confetti-bit" style="left:' + left + '%; top:-10px; background:' + color + '; animation-delay:' + delay + 's; animation-duration:' + dur + 's;"></span>';
+            }).join('') +
+            '<span class="sparkle-star" style="top:22px; left:18%; animation-delay:0s;">✦</span>' +
+            '<span class="sparkle-star" style="top:34px; right:18%; animation-delay:0.5s;">✦</span>' +
+            '<span class="sparkle-star" style="top:86px; left:14%; animation-delay:0.9s; font-size:12px;">★</span>' +
+            '<span class="sparkle-star" style="top:80px; right:14%; animation-delay:0.3s; font-size:12px;">★</span>' +
+          '</div>'
+        );
+      }
+
+      function renderPublicResults() {
+        const data = state.publicResults;
+        if (state.isLoadingPublicResults && !data) {
+          $app.innerHTML =
+            '<div class="screen"><div class="card center-box"><div class="spinner"></div><div class="kicker">Loading final results...</div></div></div>';
+          return;
+        }
+        if (state.publicResultsError && !data) {
+          $app.innerHTML =
+            '<div class="screen">' +
+              '<div class="alert alert-error">' + esc(state.publicResultsError) + '</div>' +
+              '<button type="button" id="retryPubResBtn" class="btn btn-primary btn-block">Retry</button>' +
+              '<button type="button" id="pubSignOutBtn" class="btn btn-secondary btn-block">Sign out</button>' +
+            '</div>';
+          document.getElementById('retryPubResBtn').onclick = function () { loadPublicResults(false); };
+          document.getElementById('pubSignOutBtn').onclick = signOut;
+          return;
+        }
+
+        const entries = (data && data.entries) || [];
+        const myRes = data && data.myResult;
+        const isWinner = Boolean(myRes && myRes.isWinner);
+        const userLower = state.user ? state.user.name.toLowerCase() : '';
+
+        let heroHtml = '';
+        if (!entries.length) {
+          heroHtml =
+            '<div class="trophy-card trophy-card-consolation">' +
+              '<div class="cup-stage"><div class="cup-halo-silver"></div>' + consolationCupSvg() + '</div>' +
+              '<h1 class="h2" style="color:#fff;">Quiz Closed</h1>' +
+              '<p style="font-size:14px; color:rgba(255,255,255,0.9);">No results have arrived yet. Tap Refresh in a moment.</p>' +
+            '</div>';
+        } else if (isWinner) {
+          heroHtml =
+            '<div class="trophy-card trophy-card-winner">' +
+              confettiHtml() +
+              '<div class="cup-stage"><div class="cup-halo-gold"></div>' + winnerCupSvg() + '</div>' +
+              '<div style="font-size:12px; font-weight:800; letter-spacing:0.12em; text-transform:uppercase; color:#fef9c3;">Champion · Rank #' + myRes.rank + '</div>' +
+              '<h1 class="h1" style="color:#fff; text-shadow:0 2px 10px rgba(120,53,15,0.4);">Winner!</h1>' +
+              '<p style="font-size:15px; font-weight:700; color:#fffbeb;">Congratulations, ' + esc(myRes.user) + '!</p>' +
+              '<div class="trophy-stats">' +
+                '<div><div class="trophy-stat-num">' + myRes.correctAnswers + '</div><div class="trophy-stat-lbl">Right</div></div>' +
+                '<div><div class="trophy-stat-num">' + myRes.wrongAnswers + '</div><div class="trophy-stat-lbl">Wrong</div></div>' +
+                '<div><div class="trophy-stat-num" style="font-size:16px;">' + esc(myRes.overallTimeDisplay) + '</div><div class="trophy-stat-lbl">Time</div></div>' +
+              '</div>' +
+            '</div>';
+        } else {
+          heroHtml =
+            '<div class="trophy-card trophy-card-consolation">' +
+              '<div class="cup-stage"><div class="cup-halo-silver"></div>' + consolationCupSvg() + '</div>' +
+              '<div style="font-size:12px; font-weight:800; letter-spacing:0.1em; text-transform:uppercase; color:#cbd5e1;">Consolation Cup' + (myRes ? ' · Rank #' + myRes.rank : '') + '</div>' +
+              '<h1 class="h2" style="color:#fff; font-size:24px;">Better Luck Next Time</h1>' +
+              '<p style="font-size:13px; color:rgba(241,245,249,0.92);">' +
+                (myRes ? 'Great effort, <strong>' + esc(myRes.user) + '</strong>! Keep practicing for the next round.' : 'Thank you for joining the competition!') +
+              '</p>' +
+              (myRes
+                ? '<div class="trophy-stats">' +
+                    '<div><div class="trophy-stat-num">' + myRes.correctAnswers + '</div><div class="trophy-stat-lbl">Right</div></div>' +
+                    '<div><div class="trophy-stat-num">' + myRes.wrongAnswers + '</div><div class="trophy-stat-lbl">Wrong</div></div>' +
+                    '<div><div class="trophy-stat-num" style="font-size:16px;">' + esc(myRes.overallTimeDisplay) + '</div><div class="trophy-stat-lbl">Time</div></div>' +
+                  '</div>'
+                : '') +
+            '</div>';
+        }
+
+        const lbRows = entries.map(function (e) {
+          const isMe = String(e.user || '').toLowerCase() === userLower;
+          const rowCls = e.isWinner ? 'lb-row-winner' : isMe ? 'lb-row-me' : '';
+          return (
+            '<div class="lb-grid ' + rowCls + '">' +
+              '<span class="mono" style="font-weight:800; color:' + (e.isWinner ? '#b45309' : 'var(--ink-3)') + ';">' + (e.isWinner ? '🏆' : e.rank) + '</span>' +
+              '<span style="font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">' + esc(e.user) + (isMe ? ' (You)' : '') + '</span>' +
+              '<span class="mono text-right" style="font-weight:800; color:var(--sent-dark);">' + e.correctAnswers + '</span>' +
+              '<span class="mono text-right" style="font-weight:700; color:var(--wrong);">' + (e.wrongAnswers != null ? e.wrongAnswers : 0) + '</span>' +
+              '<span class="mono text-right" style="font-size:12px; color:var(--ink-2);">' + esc(e.overallTimeDisplay) + '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        $app.innerHTML =
+          '<div class="screen">' +
+            heroHtml +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">' +
+              '<div><h2 class="h2" style="font-size:17px;">Final Leaderboard</h2><p class="kicker">Most correct, then least time taken</p></div>' +
+              '<button type="button" id="refreshPubResBtn" class="btn-ghost-sm">Refresh</button>' +
+            '</div>' +
+            (entries.length
+              ? '<div class="card-flush divider-y">' +
+                  '<div class="lb-grid lb-head"><span>#</span><span>User</span><span class="text-right">Right</span><span class="text-right">Wrong</span><span class="text-right">Time</span></div>' +
+                  lbRows +
+                '</div>'
+              : '<div class="card center-box" style="padding:24px;"><div class="kicker">No leaderboard entries yet.</div></div>') +
+            '<button type="button" id="pubSignOutBtn" class="btn btn-secondary btn-block">Sign out</button>' +
+          '</div>';
+
+        document.getElementById('refreshPubResBtn').onclick = function () { loadPublicResults(false); };
+        document.getElementById('pubSignOutBtn').onclick = signOut;
       }
 
       /* ==================== Admin-Only Results & Answer Log ==================== */
@@ -1812,7 +2623,7 @@
         }
       }
 
-      /* ==================== Admin Panel (Set Programme + Permissions) ==================== */
+      /* ==================== Admin Panel (Quiz Control + Reset + Set Programme + Permissions) ==================== */
       async function loadAdminUsers() {
         if (!isAdmin()) return;
         state.adminLoading = true;
@@ -1825,6 +2636,10 @@
           });
           state.adminUsers = Array.isArray(res.users) ? res.users : [];
           if (res.programme) state.programme = res.programme;
+          if (res.quizState) {
+            applyQuizState(res.quizState);
+            state.lastCompetitionId = String(res.quizState.competitionId || '1');
+          }
         } catch (err) {
           state.adminError = err.message || 'Could not load admin data.';
         } finally {
@@ -1836,6 +2651,13 @@
       function renderAdmin() {
         if (!isAdmin()) { signOut(); return; }
         const prog = state.programme;
+        const qs = state.quizState;
+        const statusDot = qs.isStarted ? 'round-dot-green' : qs.isClosed ? 'round-dot-red' : 'round-dot-amber';
+        const statusText = qs.isStarted ? 'LIVE — Question Board Visible' : qs.isClosed ? 'CLOSED — Results Revealed' : 'WAITING — Board Hidden';
+        const liveCountdown = qs.isStarted && qs.endsAtMs > 0
+          ? fmtClock(Math.max(0, (qs.endsAtMs - serverNowMs()) / 1000))
+          : '';
+
         const query = state.adminSearch.trim().toLowerCase();
         const filteredUsers = state.adminUsers.filter(function (u) {
           return !query || u.name.toLowerCase().indexOf(query) !== -1;
@@ -1862,11 +2684,37 @@
         $app.innerHTML =
           '<div class="screen">' +
             '<div style="display:flex; justify-content:space-between; align-items:flex-start; gap:12px;">' +
-              '<div><h1 class="h2">Admin panel</h1><p class="kicker">Set Programme &amp; user permissions</p></div>' +
+              '<div><h1 class="h2">Admin panel</h1><p class="kicker">Quiz Control, Reset &amp; Settings</p></div>' +
               '<button type="button" id="adminRefreshBtn" class="btn-ghost-sm">Refresh</button>' +
             '</div>' +
             (state.adminError ? '<div class="alert alert-error">' + esc(state.adminError) + '</div>' : '') +
             (state.adminNotice ? '<div class="alert alert-ok">' + esc(state.adminNotice) + '</div>' : '') +
+
+            '<section class="control-card">' +
+              '<div style="display:flex; justify-content:space-between; align-items:center;">' +
+                '<span style="font-size:14px; font-weight:800;">Quiz Control</span>' +
+                (liveCountdown ? '<span id="adminLiveCountdown" class="mono" style="font-size:13px; font-weight:800; color:var(--sent-dark);">' + liveCountdown + '</span>' : '') +
+              '</div>' +
+              '<div class="control-status-row">' +
+                '<div class="control-status-left">' +
+                  '<span class="round-dot ' + statusDot + '"></span>' +
+                  '<span>' + statusText + '</span>' +
+                '</div>' +
+              '</div>' +
+              (!qs.isStarted
+                ? '<button type="button" id="startQuizBtn" class="btn btn-start-quiz btn-block" ' + (state.isTogglingQuiz || state.isResettingData ? 'disabled' : '') + '>' +
+                    '<span class="round-dot round-dot-green" style="border:2px solid #fff;"></span>' +
+                    '<span>' + (state.isTogglingQuiz ? 'Starting...' : 'Start Quiz') + '</span>' +
+                  '</button>'
+                : '<button type="button" id="closeQuizBtn" class="btn btn-close-quiz btn-block" ' + (state.isTogglingQuiz || state.isResettingData ? 'disabled' : '') + '>' +
+                    '<span>' + (state.isTogglingQuiz ? 'Closing...' : 'Close Quiz &amp; Reveal Results') + '</span>' +
+                  '</button>') +
+              '<button type="button" id="resetDataBtn" class="btn btn-reset-quiz btn-block" ' + (state.isResettingData || state.isTogglingQuiz ? 'disabled' : '') + '>' +
+                (state.isResettingData ? 'Resetting competition...' : 'Reset All Data (New Competition)') +
+              '</button>' +
+              '<p class="kicker" style="line-height:1.4;">Users sync questions in the background while waiting. Clicking <strong>Start Quiz</strong> turns the green indicator on and unhides the Question Board for everyone. After Time Over (or Close Quiz), all users see the Winner / Consolation Cup results.</p>' +
+            '</section>' +
+
             '<form id="progForm" class="card" style="display:flex; flex-direction:column; gap:14px;">' +
               '<p style="font-size:14px; font-weight:700;">Set Programme</p>' +
               '<div class="stats-2">' +
@@ -1894,6 +2742,112 @@
           '</div>';
 
         document.getElementById('adminRefreshBtn').onclick = function () { state.adminNotice = ''; loadAdminUsers(); };
+
+        const startBtn = document.getElementById('startQuizBtn');
+        if (startBtn) {
+          startBtn.onclick = async function () {
+            const ok = await showConfirm({
+              title: 'Start Quiz now?',
+              description: 'Unhides the Question Board for all allowed users immediately and starts the shared countdown timer.',
+              details: [
+                'Time Limit: ' + fmtProgrammeTime(prog),
+                'Status changes to LIVE (green indicator)',
+              ],
+              confirmLabel: 'Start Quiz',
+            });
+            if (!ok) return;
+            state.isTogglingQuiz = true;
+            state.adminError = '';
+            state.adminNotice = '';
+            render();
+            try {
+              const res = await callApi('adminStartQuiz', {
+                adminName: state.user.name,
+                adminPassword: state.adminPasswordMem,
+              });
+              if (res.programme) state.programme = res.programme;
+              if (res.quizState) applyQuizState(res.quizState);
+              state.adminNotice = 'Quiz is LIVE! Question Board is now visible to all users.';
+            } catch (err) {
+              state.adminError = err.message || 'Could not start quiz.';
+            } finally {
+              state.isTogglingQuiz = false;
+              render();
+            }
+          };
+        }
+
+        const closeBtn = document.getElementById('closeQuizBtn');
+        if (closeBtn) {
+          closeBtn.onclick = async function () {
+            const ok = await showConfirm({
+              title: 'Close Quiz & reveal results?',
+              description: 'Closes the quiz immediately for everyone and unlocks the Winner / Consolation Cup results screen for all users.',
+              confirmLabel: 'Close & Reveal',
+            });
+            if (!ok) return;
+            state.isTogglingQuiz = true;
+            state.adminError = '';
+            state.adminNotice = '';
+            render();
+            try {
+              const res = await callApi('adminCloseQuiz', {
+                adminName: state.user.name,
+                adminPassword: state.adminPasswordMem,
+              });
+              if (res.programme) state.programme = res.programme;
+              if (res.quizState) applyQuizState(res.quizState);
+              state.adminNotice = 'Quiz closed. All users can now view Final Results (Winner / Consolation Cup).';
+            } catch (err) {
+              state.adminError = err.message || 'Could not close quiz.';
+            } finally {
+              state.isTogglingQuiz = false;
+              render();
+            }
+          };
+        }
+
+        document.getElementById('resetDataBtn').onclick = async function () {
+          const choice = await showConfirm({
+            title: 'Reset all data for a new competition?',
+            description: 'Clears all rows in "User Data" and "Result", resets quiz status back to WAITING (hidden board), and keeps your questions in "Data" safe.',
+            checkboxLabel: 'Also remove all non-Admin users from the "User" sheet (Admin accounts are always kept)',
+            checkboxDefault: false,
+            confirmLabel: 'Reset Data',
+            cancelLabel: 'Cancel',
+            destructive: true,
+          });
+          if (!choice || !choice.ok) return;
+          state.isResettingData = true;
+          state.adminError = '';
+          state.adminNotice = '';
+          render();
+          try {
+            const res = await callApi('adminResetData', {
+              adminName: state.user.name,
+              adminPassword: state.adminPasswordMem,
+              clearParticipants: Boolean(choice.checked),
+            });
+            if (res.programme) state.programme = res.programme;
+            if (res.quizState) {
+              applyQuizState(res.quizState);
+              state.lastCompetitionId = String(res.quizState.competitionId || '1');
+            }
+            if (Array.isArray(res.users)) state.adminUsers = res.users;
+            state.leaderboard = [];
+            state.userDataRows = [];
+            state.answersMap = {};
+            state.submissionReceipt = null;
+            state.publicResults = null;
+            clearDraft(state.user.name);
+            state.adminNotice = 'Competition reset complete!' + (res.removedUsers ? ' Removed ' + res.removedUsers + ' participant account(s).' : ' Ready for a fresh quiz.');
+          } catch (err) {
+            state.adminError = err.message || 'Could not reset competition data.';
+          } finally {
+            state.isResettingData = false;
+            render();
+          }
+        };
 
         const searchEl = document.getElementById('adminSearchInput');
         searchEl.oninput = function () {
@@ -1931,6 +2885,7 @@
               timeLimitMin: timeLimitMin,
             });
             if (res.programme) state.programme = res.programme;
+            if (res.quizState) applyQuizState(res.quizState);
             state.adminNotice = 'Programme settings saved.';
           } catch (err) {
             state.adminError = err.message || 'Could not update programme.';
@@ -1978,8 +2933,10 @@
       function render() {
         renderChrome();
         if (!state.user || state.view === 'login') renderLogin();
+        else if (state.view === 'waiting') renderWaitingRoom();
         else if (state.view === 'quiz') renderQuizBoard();
         else if (state.view === 'submitted') renderSubmitted();
+        else if (state.view === 'publicResults') renderPublicResults();
         else if (state.view === 'results') renderAdminResults();
         else if (state.view === 'admin') renderAdmin();
       }
